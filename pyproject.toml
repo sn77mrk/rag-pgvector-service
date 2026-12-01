@@ -1,0 +1,20 @@
+[project]
+name = "ragsvc"
+version = "0.1.0"
+description = "Async RAG service: FastAPI, Postgres/pgvector, hybrid search, reranking, tool calling, guard rails, observability"
+requires-python = ">=3.10"
+dependencies = ["fastapi", "uvicorn", "pydantic>=2", "pydantic-settings", "psycopg[binary,pool]", "pgvector", "httpx",
+                "prometheus-client", "opentelemetry-api", "opentelemetry-sdk", "pypdf", "python-multipart"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+files = ["src"]
+plugins = ["pydantic.mypy"]

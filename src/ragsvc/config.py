@@ -1,0 +1,21 @@
+from __future__ import annotations
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Environment-driven settings (prefix RAG_). The default DSN matches docker-compose.yml (test credentials)."""
+
+    model_config = SettingsConfigDict(env_prefix="RAG_", env_file=".env", extra="ignore")
+
+    dsn: str = "postgresql://postgres:postgres@localhost:5432/ragtest"
+    embed_dim: int = Field(256, ge=16, le=4096)
+    chunk_tokens: int = Field(120, ge=20, le=2000)
+    chunk_overlap: int = Field(20, ge=0)
+    candidate_depth: int = Field(40, ge=5, le=500)
+    top_k: int = Field(5, ge=1, le=50)
+    llm_base_url: str | None = None          # OpenAI-compatible endpoint; None -> deterministic extractive stub
+    llm_model: str = "gpt-4o-mini"
+    llm_api_key: str | None = None
+    max_upload_bytes: int = 5_000_000

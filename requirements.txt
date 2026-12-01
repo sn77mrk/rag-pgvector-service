@@ -1,0 +1,16 @@
+fastapi
+uvicorn
+pydantic>=2
+pydantic-settings
+psycopg[binary,pool]
+pgvector
+httpx
+prometheus-client
+opentelemetry-api
+opentelemetry-sdk
+pypdf
+python-multipart
+pytest
+pytest-asyncio
+mypy
+reportlab
