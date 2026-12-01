@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Async RAG service: FastAPI, Postgres/pgvector, hybrid search, reranking, tool calling, guard rails, observability"
 requires-python = ">=3.10"
 dependencies = ["fastapi", "uvicorn", "pydantic>=2", "pydantic-settings", "psycopg[binary,pool]", "pgvector", "httpx",
-                "prometheus-client", "opentelemetry-api", "opentelemetry-sdk", "pypdf", "python-multipart"]
+                "prometheus-client", "opentelemetry-api", "opentelemetry-sdk", "pypdf", "python-multipart", "numpy"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

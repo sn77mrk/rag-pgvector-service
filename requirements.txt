@@ -9,6 +9,7 @@ prometheus-client
 opentelemetry-api
 opentelemetry-sdk
 pypdf
+numpy
 python-multipart
 pytest
 pytest-asyncio
