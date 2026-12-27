@@ -1,8 +1,10 @@
 # rag-pgvector-service
 
+[![ci](https://github.com/sn77mrk/rag-pgvector-service/actions/workflows/ci.yml/badge.svg)](https://github.com/sn77mrk/rag-pgvector-service/actions/workflows/ci.yml)
+
 An **async RAG service** in Python: FastAPI + Pydantic v2 on top of **Postgres with pgvector**. Documents (Markdown, HTML, PDF)
-are parsed, chunked, embedded and stored; questions are answered with **hybrid retrieval** (vector + Postgres full-text, fused with
-reciprocal rank fusion), a **reranker**, an LLM call with **tool calling**, a **grounding check**, a **prompt-injection guard** and
+are parsed, chunked, embedded and stored; questions are answered with **hybrid retrieval** (**BM25 computed in SQL** + vectors, fused with
+weighted reciprocal rank fusion), a **reranker**, an LLM call with **tool calling**, a **grounding check**, a **prompt-injection guard** and
 **PII redaction**; every stage emits **OpenTelemetry spans and Prometheus metrics**.
 
 | Part | What it does |
@@ -10,7 +12,8 @@ reciprocal rank fusion), a **reranker**, an LLM call with **tool calling**, a **
 | `parsing.py` | Markdown (code fences respected), HTML (nav/script/footer removed, headings kept), PDF (page numbers kept); rejects unsupported / unreadable files |
 | `chunking.py` | sentence-packed chunks under a token budget with overlap; never crosses a heading or page boundary; splits over-long sentences |
 | `embeddings.py` | `Embedder` protocol; deterministic `HashingEmbedder` (unigram + bigram feature hashing); `OpenAICompatEmbedder` (batching, retries, shape checks) for any OpenAI-compatible `/embeddings` endpoint |
-| `db.py` | schema with `vector(N)` + **HNSW** index, generated `tsvector` column + **GIN** index; idempotent ingest by content hash (created / updated / unchanged), cascade delete, vector / full-text / hybrid search, refuses to start if the stored vector dimension differs from the embedder's |
+| `db.py` | schema with `vector(N)` + **HNSW** index, generated `tsvector` column + **GIN** index; idempotent ingest by content hash (created / updated / unchanged), cascade delete, vector / full-text / BM25 / hybrid search, refuses to start if the stored vector dimension differs from the embedder's |
+| `db.py`, BM25 | Okapi BM25 in one SQL query. Triggers keep document frequencies and lengths in two small tables, in the same transaction as the chunks; older databases are filled in at start |
 | `rerank.py` | `Reranker` protocol; `CoverageReranker`: IDF-weighted query-term coverage + term proximity + first-stage rank (no model) |
 | `llm.py` | `OpenAICompatLLM` (chat completions, `tools`), a **tool-calling loop** (`search_documents`; unknown tools / malformed arguments become tool errors, step limit), deterministic `ExtractiveStubLLM` for offline tests |
 | `guard.py` | injection screening of retrieved chunks (OWASP LLM01-style patterns) and PII redaction (e-mail, IBAN, PESEL, phone) before text reaches the model or the caller |
@@ -19,27 +22,29 @@ reciprocal rank fusion), a **reranker**, an LLM call with **tool calling**, a **
 | `app.py` | `POST /documents`, `DELETE /documents/{source}`, `POST /search`, `POST /answer[?agentic=true]`, `GET /health`, `GET /metrics`; size limit (413), unsupported type (415), validation (422) |
 | `evaluation.py` | the offline evaluation behind the table below |
 
-31 tests (pytest + pytest-asyncio) run against a **real Postgres with pgvector** (CI uses the `pgvector/pgvector:pg16` service container), `mypy --strict` is clean on `src/`.
+34 tests (pytest + pytest-asyncio) run against a **real Postgres with pgvector** (CI uses the `pgvector/pgvector:pg16` service container), `mypy --strict` is clean on `src/`.
 
 ## Results
 
-Benchmark: **1 200 Python standard-library docstrings** stored as 400 Markdown, 400 HTML and 400 PDF files (1 457 chunks), so parsing is part of what is measured.
-A query is the first sentence of a docstring; the relevant document is the rest of it (one relevant document per query, no shared text). 400 queries, document-level ranking.
-`results/REPORT.md` has the generated table, `results/report.json` the raw numbers.
+![NDCG@10 per retrieval method](results/retrieval.png)
 
-| method | NDCG@10 (95% CI) | Recall@1 | Recall@5 | Recall@10 | MRR | p50 / p95 ms |
-|---|---|---|---|---|---|---|
-| vector (hashing embeddings) | 0.155 (0.127-0.186) | 0.085 | 0.193 | 0.230 | 0.137 | 1.3 / 1.8 |
-| full-text (tsvector, OR query) | 0.239 (0.205-0.272) | 0.117 | 0.278 | 0.405 | 0.198 | 9.1 / 28.7 |
-| hybrid (RRF) | 0.273 (0.238-0.310) | 0.163 | 0.323 | 0.410 | 0.238 | 10.5 / 30.6 |
-| hybrid + rerank | **0.359 (0.320-0.400)** | 0.223 | 0.427 | 0.502 | 0.318 | 11.6 / 31.0 |
+Benchmark: **1,200 Python standard-library docstrings** stored as 400 Markdown, 400 HTML and 400 PDF files (1,457 chunks), so parsing is part of what is measured.
+A query is the first sentence of a docstring; the relevant document is the rest of it. 400 queries, document-level ranking. Weights were chosen on 400 *other* queries ([results/TUNING.md](results/TUNING.md)).
 
-* Each stage helps: fusion adds +0.034 NDCG@10 over the best single retriever and the reranker adds another +0.086 (the confidence intervals of first-stage-only and reranked do not overlap).
-* **The first stage is weak, and it is easy to see why.** Postgres `ts_rank_cd` ignores corpus-wide term statistics, so an OR query ranks documents that match a common word like a rare one. The reranker (which computes IDF inside the candidate set) partly repairs this.
-  For comparison, a proper BM25 over the same task in my [context-pack-lab](https://github.com/sn77mrk/context-pack-lab) reaches NDCG@10 0.50 on the stdlib corpus (different chunking and a smaller set of 614 test queries, so only roughly comparable).
-  Putting BM25 scoring into the full-text stage would be the first thing to improve.
-* **The vector side is a hashing baseline, not a neural model**: the build environment could not download any pretrained embedding model. Real embeddings would very likely beat it; the `Embedder` interface and the OpenAI-compatible client exist so one can be plugged in, but I only tested that client against a mock transport.
-* Answer endpoint with the extractive stub (150 queries): 98.0% of answers pass the grounding check, but only 22.7% cite the gold source. The stub is not a language model and the first sentence of a docstring is a hard question; this measures the plumbing (citations, grounding, refusals), not answer quality.
+| method | NDCG@10 (95% CI) | Recall@1 | Recall@10 | p50 / p95 ms |
+|---|---|---|---|---|
+| vector (hashing embeddings) | 0.157 (0.129-0.188) | 0.090 | 0.230 | 2.2 / 2.7 |
+| `ts_rank_cd`, the built-in ranking | 0.239 (0.205-0.272) | 0.117 | 0.405 | 13.1 / 39.4 |
+| `ts_rank_cd` + vectors + rerank (first release) | 0.359 (0.320-0.400) | 0.223 | 0.502 | 18.0 / 49.2 |
+| **BM25 in SQL** | 0.513 (0.473-0.552) | 0.323 | 0.715 | 13.1 / 28.4 |
+| BM25 + vectors, equal weights | 0.364 (0.329-0.402) | 0.188 | 0.590 | 16.8 / 31.9 |
+| BM25 + rerank (default) | **0.515 (0.476-0.554)** | 0.323 | 0.720 | 17.5 / 32.3 |
+
+* **One change explains the gain.** `ts_rank_cd` ignores how rare a word is, so a match on "return" counts like a match on "semaphore". BM25 uses corpus statistics and more than doubles the keyword stage (0.239 to 0.513) at the same speed.
+* **"Hybrid" is not automatically better.** Fusing BM25 with a much weaker vector ranking at equal weights loses 0.15. Each embedder therefore carries its own fusion weight: 0 for the hashing baseline, 1 for a learned model (a starting point, not tuned: I had no such model here).
+* **The reranker no longer earns its place.** It repaired `ts_rank_cd`, but on top of BM25 its effect is within noise. It stays as a slot for a cross-encoder.
+* The SQL scores are tested against a plain-Python BM25 (equal to 1e-12), and the statistics against a full rebuild after concurrent inserts, replacements, deletes and updates.
+* Answer endpoint with the extractive stub (150 queries): 97.3% of answers pass the grounding check, 27.3% cite the gold source. The stub is not a language model; this measures the plumbing, not answer quality.
 
 ## Run
 
@@ -49,16 +54,19 @@ pip install -r requirements.txt
 export RAG_DSN=postgresql://postgres:postgres@localhost:5432/ragtest   # test credentials from docker-compose.yml
 PYTHONPATH=src pytest -q && PYTHONPATH=src mypy src
 PYTHONPATH=src python scripts/run_eval.py     # about 1 minute, writes results/
+PYTHONPATH=src python scripts/tune.py         # how the weights were chosen
 PYTHONPATH=src uvicorn ragsvc.app:create_app --factory --port 8000
 curl -F file=@notes.md localhost:8000/documents
 curl -X POST localhost:8000/answer -H 'content-type: application/json' -d '{"query":"how long does a blocking call wait?"}'
 ```
 
 Set `RAG_LLM_BASE_URL`, `RAG_LLM_MODEL`, `RAG_LLM_API_KEY` to use an OpenAI-compatible chat endpoint; without them the offline stub answers.
+`RAG_LEXICAL=fts` switches back to the built-in ranking; `RAG_VECTOR_WEIGHT` overrides the fusion weight.
 
 ## Limitations (honest list)
 
-* No pretrained embedding model was used or evaluated (see above); no learned reranker or cross-encoder.
+* The vector side is a hashing baseline: no pretrained embedding model, learned reranker or cross-encoder was evaluated.
+* Writers take turns: every insert or delete updates the one-row `corpus` table, which locks it until commit. Fine for ingest jobs, a bottleneck for many parallel writers.
 * The LLM client and the embedding client were tested against mock HTTP transports only, never against a live provider.
 * The `Dockerfile` and `docker-compose.yml` were not run in my build environment (CI exercises the same Postgres image as a service container, not the application image).
 * The injection guard is a pattern list: it catches common phrasings, not adversarial ones. Redaction patterns are tuned for Polish / EU formats and will miss other PII. This is defence in depth, not a security guarantee.

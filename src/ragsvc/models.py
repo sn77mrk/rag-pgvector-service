@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-SearchMode = Literal["vector", "fts", "hybrid"]
+SearchMode = Literal["vector", "bm25", "fts", "hybrid"]
 
 
 class Hit(BaseModel):

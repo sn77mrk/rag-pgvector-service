@@ -62,7 +62,7 @@ def test_injection_detection_and_screening():
 
 
 def test_pii_redaction():
-    t, c = redact_pii("Mail jan.kowalski@example.com, tel +48 733 363 702, PESEL 44051401359, IBAN PL61 1090 1014 0000 0712 1981 2874")
+    t, c = redact_pii("Mail jan.kowalski@example.com, tel +48 600 000 000, PESEL 44051401359, IBAN PL61 1090 1014 0000 0712 1981 2874")
     assert "example.com" not in t and "44051401359" not in t and "1090" not in t
     assert set(c) >= {"EMAIL", "PESEL", "IBAN"} and "[PHONE]" in t
     assert redact_pii("Version 3.12 released in 2024.")[0] == "Version 3.12 released in 2024."
@@ -72,7 +72,7 @@ async def test_reranker_prefers_coverage_and_proximity():
     hits = [hit(1, "Sockets are used for network programming and timeouts are rare."),
             hit(2, "Set the socket timeout to limit blocking network calls."),
             hit(3, "Completely unrelated text about calendars.")]
-    out = await CoverageReranker().rerank("socket timeout network", hits, 3)
+    out = await CoverageReranker(0.6, 0.2, 0.2).rerank("socket timeout network", hits, 3)
     assert out[0].chunk_id == 2 and out[-1].chunk_id == 3
     assert await CoverageReranker().rerank("x", [], 3) == []
     assert len(await CoverageReranker().rerank("socket", hits, 1)) == 1

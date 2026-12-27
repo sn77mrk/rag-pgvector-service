@@ -21,9 +21,12 @@ class Reranker(Protocol):
 
 class CoverageReranker:
     """Cheap lexical reranker (no model): IDF-weighted query-term coverage inside the candidate set,
-    plus a bonus when the matched terms sit close together, mixed with the first-stage score by rank."""
+    plus a bonus when the matched terms sit close together, mixed with the first-stage score by rank.
 
-    def __init__(self, w_cover: float = 0.6, w_prox: float = 0.2, w_first: float = 0.2):
+    On top of BM25 it brings no measurable gain (BM25 already knows the IDF of the whole corpus), so the default
+    weights are light. It did help over ts_rank_cd, with 0.6 / 0.2 / 0.2."""
+
+    def __init__(self, w_cover: float = 0.2, w_prox: float = 0.0, w_first: float = 0.8):
         self.w = (w_cover, w_prox, w_first)
 
     async def rerank(self, query: str, hits: Sequence[Hit], top_k: int) -> list[Hit]:

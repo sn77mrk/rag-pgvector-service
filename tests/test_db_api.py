@@ -1,5 +1,7 @@
+import asyncio
 import io
 import json
+import math
 
 import pytest
 
@@ -55,7 +57,7 @@ async def test_upload_search_modes_and_citations(client):
     assert (await upload(client, "dates.md", DOC_B)).status_code == 201
     again = await upload(client, "dates.md", DOC_B)
     assert again.status_code == 200 and again.json()["status"] == "unchanged"
-    for mode in ("vector", "fts", "hybrid"):
+    for mode in ("vector", "fts", "bm25", "hybrid"):
         r = await client.post("/search", json={"query": "how long does a blocking call wait for the socket timeout", "mode": mode, "top_k": 2})
         assert r.status_code == 200, r.text
         hits = r.json()["hits"]
@@ -152,3 +154,81 @@ async def test_dimension_mismatch_is_refused_at_startup(settings):
     await store.close()
     with pytest.raises(RuntimeError, match="vector\\(256\\)"):
         await Store.open(settings.dsn, 128)
+
+
+TEXTS = ["the socket timeout limits blocking calls", "socket socket socket programming with sockets and more sockets",
+         "calendar dates are formatted by the datetime module and by strftime", "blocking calls wait", "timeout timeout"]
+
+
+def plain_bm25(texts: list[list[str]], query: list[str], k1: float = 1.2, b: float = 0.75) -> list[float]:
+    n, avg = len(texts), sum(map(len, texts)) / len(texts)
+    out = []
+    for t in texts:
+        s = 0.0
+        for w in set(query):
+            df, tf = sum(w in x for x in texts), t.count(w)
+            s += math.log(1 + (n - df + 0.5) / (df + 0.5)) * tf * (k1 + 1) / (tf + k1 * (1 - b + b * len(t) / avg))
+        out.append(s)
+    return out
+
+
+async def add(store, name, texts):
+    emb = HashingEmbedder(store.dim)
+    await store.ingest(name, None, " ".join(texts).encode(), [Chunk(i, t, 5, None, None) for i, t in enumerate(texts)], await emb.embed(texts))
+
+
+async def lexemes_of(c, text):
+    row = await (await c.execute("SELECT t.lexeme, cardinality(t.positions) AS n FROM unnest(to_tsvector('english', %s)) t", (text,))).fetchall()
+    return [r["lexeme"] for r in row for _ in range(r["n"])]
+
+
+async def test_sql_bm25_equals_a_plain_python_bm25(settings):
+    store = await Store.open(settings.dsn, settings.embed_dim)
+    try:
+        await store.reset()
+        await add(store, "a.md", TEXTS)
+        async with store.conn() as c:
+            docs = [await lexemes_of(c, t) for t in TEXTS]
+            for query in ("socket timeout", "blocking calls", "formatted dates and the unknownword"):
+                want = plain_bm25(docs, await lexemes_of(c, query))
+                got = {h.content: h.score for h in await store.search_bm25(query, 10)}
+                assert set(got) == {t for t, s in zip(TEXTS, want) if s > 0}
+                for t, s in zip(TEXTS, want):
+                    assert got.get(t, 0.0) == pytest.approx(s, abs=1e-12)
+        assert await store.search_bm25("?!", 5) == [] and await store.search_bm25("the of and", 5) == []
+    finally:
+        await store.close()
+
+
+async def test_corpus_statistics_follow_every_write(settings):
+    async def snapshot(c):
+        lex = await (await c.execute("SELECT lexeme, df FROM lexemes ORDER BY lexeme")).fetchall()
+        return lex, await (await c.execute("SELECT n, total_len FROM corpus")).fetchone()
+
+    store = await Store.open(settings.dsn, settings.embed_dim)
+    try:
+        await store.reset()
+        await add(store, "a.md", TEXTS)
+        await asyncio.gather(*(add(store, f"{i}.md", [f"{t} number{i}" for t in TEXTS]) for i in range(8)))       # concurrent writers
+        await add(store, "a.md", TEXTS[:2])                                                                 # replaced
+        await store.delete("3.md")                                                                          # cascade
+        async with store.conn() as c:
+            await c.execute("UPDATE chunks SET content = 'fresh words only' WHERE ord = 1")
+            kept = await snapshot(c)
+            await c.execute("SELECT bm25_rebuild()")
+            assert kept == await snapshot(c) and kept[1]["n"] == 2 + 7 * 5
+            await c.execute("DELETE FROM lexemes")
+            await c.execute("UPDATE corpus SET n = 0, total_len = 0")                                       # like a database made before BM25
+        await store.close()
+        store = await Store.open(settings.dsn, settings.embed_dim)
+        async with store.conn() as c:
+            assert kept == await snapshot(c)                                                                # rebuilt at start
+        await store.reset()
+        async with store.conn() as c:
+            assert await snapshot(c) == ([], {"n": 0, "total_len": 0})
+    finally:
+        await store.close()
+
+
+def test_zero_weight_ranking_only_fills_gaps():
+    assert [i for i, _ in rrf([[9, 8], [1, 2]], weights=[0.0, 1.0])] == [1, 2, 8, 9]

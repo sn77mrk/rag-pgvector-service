@@ -16,6 +16,7 @@ _WORD = re.compile(r"[a-z0-9]+")
 
 class Embedder(Protocol):
     dim: int
+    fusion_weight: float      # weight of the vector ranking in hybrid search (1 = equal to the keyword ranking)
 
     async def embed(self, texts: Sequence[str]) -> list[list[float]]: ...
 
@@ -25,7 +26,10 @@ def _h(s: str) -> int:
 
 
 class HashingEmbedder:
-    """Signed feature hashing of word unigrams and bigrams (sublinear tf), L2-normalised."""
+    """Signed feature hashing of word unigrams and bigrams (sublinear tf), L2-normalised.
+    It only sees shared words, which BM25 scores better, so by default it does not vote in the fusion (see scripts/tune.py)."""
+
+    fusion_weight = 0.0
 
     def __init__(self, dim: int = 256):
         self.dim = dim
@@ -56,6 +60,8 @@ class EmbeddingError(RuntimeError):
 
 
 class OpenAICompatEmbedder:
+    fusion_weight = 1.0
+
     def __init__(self, base_url: str, model: str, api_key: str | None, dim: int,
                  client: httpx.AsyncClient | None = None, batch: int = 64, retries: int = 3):
         self.dim, self.model, self.batch, self.retries = dim, model, batch, retries

@@ -65,12 +65,13 @@ class RagService:
     async def retrieve(self, query: str, mode: SearchMode, top_k: int, rerank: bool) -> list[Hit]:
         depth = max(self.cfg.candidate_depth, top_k)
         with timed(self.metrics, "retrieve", mode=mode):
-            if mode == "fts":
-                hits = await self.store.search_fts(query, depth)
+            if mode in ("bm25", "fts"):
+                hits = await self.store.search_lexical(query, depth, mode)
             else:
                 qv = (await self.embedder.embed([query]))[0]
+                weight = self.embedder.fusion_weight if self.cfg.vector_weight is None else self.cfg.vector_weight
                 hits = (await self.store.search_vector(qv, depth) if mode == "vector"
-                        else await self.store.search_hybrid(query, qv, depth, depth))
+                        else await self.store.search_hybrid(query, qv, depth, depth, self.cfg.lexical, weight))
         if rerank:
             with timed(self.metrics, "rerank", n=len(hits)):
                 return await self.reranker.rerank(query, hits, top_k)
