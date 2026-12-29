@@ -29,7 +29,8 @@ jobs:
       - run: pip install -r requirements.txt fastembed
       - run: |
           curl -fsSL https://ollama.com/install.sh | sh
-          curl -s --retry 30 --retry-connrefused --retry-delay 1 http://localhost:11434/api/version
+          curl -s http://localhost:11434/api/version || (nohup ollama serve > ollama.log 2>&1 &)
+          timeout 60 sh -c 'until curl -sf http://localhost:11434/api/version; do sleep 1; done'
       - if: matrix.embedder != 'none'
         run: for i in 1 2 3; do ollama pull "$EMBEDDER" && break; sleep 10; done
       - run: python scripts/eval_models.py retrieval --embedder "$EMBEDDER"
@@ -53,7 +54,8 @@ jobs:
       - run: pip install -r requirements.txt fastembed
       - run: |
           curl -fsSL https://ollama.com/install.sh | sh
-          curl -s --retry 30 --retry-connrefused --retry-delay 1 http://localhost:11434/api/version
+          curl -s http://localhost:11434/api/version || (nohup ollama serve > ollama.log 2>&1 &)
+          timeout 60 sh -c 'until curl -sf http://localhost:11434/api/version; do sleep 1; done'
       - run: for m in "$EMBEDDER" "$MODEL"; do for i in 1 2 3; do ollama pull "$m" && break; sleep 10; done; done
       - run: |
           python scripts/eval_models.py answers --model "$MODEL" --embedder "$EMBEDDER" \
