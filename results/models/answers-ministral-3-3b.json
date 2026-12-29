@@ -1,0 +1,729 @@
+{
+ "model": "ministral-3:3b",
+ "embedder": "embeddinggemma",
+ "weight": 4.0,
+ "cross_encoder": false,
+ "note": "Ollama 0.40.26 on a GitHub runner without a GPU, thinking off, 2026-12-29",
+ "rows": [
+  {
+   "question": "Which function should I use for shell-style file name matching if I do not want the case to be normalised?",
+   "alone": "Use the `fnmatch` module in Python with its `fnmatch.fnmatch()` function, which preserves case sensitivity. Alternatively, `fnmatch.fnmatchcase()` is explicitly designed for case-sensitive matching.",
+   "rag": "Use `fnmatchcase(FILENAME, PATTERN) [3].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": false,
+   "seconds": [
+    5.4,
+    8.9
+   ]
+  },
+  {
+   "question": "What goes wrong if I give a bounded semaphore back more often than I took it?",
+   "alone": "I do not know.",
+   "rag": "The semaphore raises a **ValueError** because it enforces that the counter never exceeds its initial value [1].",
+   "grounded": true,
+   "gold_retrieved": false,
+   "gold_cited": false,
+   "seconds": [
+    0.6,
+    7.9
+   ]
+  },
+  {
+   "question": "I want repeatable random draws from an estimated density. Which argument gives me that?",
+   "alone": "You can use the **`sample()`** function in R with a **`density()`**-based approach by first estimating the density and then sampling from it using `rgamma()` or `rmormal()` (for Gaussian-like densities). Alternatively, use packages like **`sampling`** or **`density`** with `sample()` and `density()` arguments.",
+   "rag": "I cannot answer from the provided context.",
+   "grounded": true,
+   "gold_retrieved": false,
+   "gold_cited": false,
+   "seconds": [
+    4.5,
+    12.5
+   ]
+  },
+  {
+   "question": "What do I get when Python cannot find out the real name of the CPU?",
+   "alone": "I do not know.",
+   "rag": "The function returns the value of `sys.platform` when the CPU architecture cannot be determined [3].",
+   "grounded": false,
+   "gold_retrieved": false,
+   "gold_cited": false,
+   "seconds": [
+    0.9,
+    9.2
+   ]
+  },
+  {
+   "question": "I unpack one member of a tar archive and the owner and mode should not be applied. Which argument do I turn off?",
+   "alone": "Use `--strip-components=1` to remove the directory structure and apply only the file contents, or explicitly omit `--owner` and `--mode` arguments.",
+   "rag": "`set_attrs` [2].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": true,
+   "seconds": [
+    2.1,
+    8.9
+   ]
+  },
+  {
+   "question": "Which error do I see when the source code of an object is not available to inspect?",
+   "alone": "I do not know.",
+   "rag": "An OSError is raised when the source code cannot be retrieved [1, 2, 3].",
+   "grounded": false,
+   "gold_retrieved": true,
+   "gold_cited": false,
+   "seconds": [
+    0.6,
+    6.0
+   ]
+  },
+  {
+   "question": "What happens if I wake up all waiters of an asyncio condition without holding its lock?",
+   "alone": "I do not know.",
+   "rag": "I cannot answer from the provided context.",
+   "grounded": true,
+   "gold_retrieved": false,
+   "gold_cited": false,
+   "seconds": [
+    0.7,
+    8.2
+   ]
+  },
+  {
+   "question": "When I add a prefix to every line of a text, which lines are skipped by default?",
+   "alone": "I do not know.",
+   "rag": "I cannot answer from the provided context.",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": false,
+   "seconds": [
+    0.7,
+    8.0
+   ]
+  },
+  {
+   "question": "Which debug level of the FTP client also shows the raw lines that were sent and read?",
+   "alone": "The debug level that shows raw FTP traffic is typically **\"Verbose Debug\"** or **\"FTP Debug\"** (e.g., `-v` or `-vv` in `ftp` command-line mode). For GUI clients like FileZilla, check **\"Show verbose debug output\"** in settings.",
+   "rag": "Debug level 2 of the FTP client shows the raw lines that were sent and read before stripping CR/LF [1].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": true,
+   "seconds": [
+    3.5,
+    9.6
+   ]
+  },
+  {
+   "question": "How many spaces per level are used by default when I pretty-print an XML tree in place?",
+   "alone": "I do not know.",
+   "rag": "Two space characters per level are used by default when pretty-printing an XML tree in place [1].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": true,
+   "seconds": [
+    0.6,
+    12.4
+   ]
+  },
+  {
+   "question": "Which MIME type does the simple HTTP server fall back to for an unknown file extension?",
+   "alone": "I do not know.",
+   "rag": "application/octet-stream [3].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": true,
+   "seconds": [
+    0.6,
+    6.7
+   ]
+  },
+  {
+   "question": "What can happen if I safely evaluate a very complex literal expression from a string?",
+   "alone": "If evaluated safely, a complex literal expression from a string may yield a structured result (e.g., a parsed object, function, or data structure) depending on the language's syntax and parsing rules. However, risks like syntax errors or unexpected behavior can still arise if the string isn’t properly validated.",
+   "rag": "I cannot answer from the provided context.",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": false,
+   "seconds": [
+    3.6,
+    7.3
+   ]
+  },
+  {
+   "question": "Where does the traceback of timed code go if I do not name a file?",
+   "alone": "I do not know.",
+   "rag": "The traceback is sent to `sys.stderr` by default if no file is specified [2].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": false,
+   "seconds": [
+    0.6,
+    6.7
+   ]
+  },
+  {
+   "question": "What does the SMTP client do with lines that start with a period when it sends a message body?",
+   "alone": "SMTP clients typically treat lines starting with a period (`.`) as the end of the message body, signaling the end of the multipart message. These lines are often followed by a newline (CRLF) to mark the transition.",
+   "rag": "Automatically quotes lines beginning with a period per RFC 821 [2].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": true,
+   "seconds": [
+    2.9,
+    10.1
+   ]
+  },
+  {
+   "question": "In which mode is a nameless temporary file opened unless I say otherwise?",
+   "alone": "A nameless temporary file is typically opened in **read-write mode (`\"r+\"`)** unless explicitly specified otherwise.",
+   "rag": "The nameless temporary file is opened in binary mode by default, unless specified otherwise as text mode [3].",
+   "grounded": false,
+   "gold_retrieved": true,
+   "gold_cited": true,
+   "seconds": [
+    1.6,
+    11.1
+   ]
+  },
+  {
+   "question": "Which two characters replace plus and slash in the URL-safe base64 alphabet?",
+   "alone": "In URL-safe Base64, the `+` is replaced with `-` and the `/` is replaced with `_`.",
+   "rag": "The URL-safe base64 alphabet replaces the plus '+' with a hyphen '-' and the slash '/' with an underscore '_' [3].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": true,
+   "seconds": [
+    1.6,
+    8.4
+   ]
+  },
+  {
+   "question": "What range of compression levels does one-shot gzip compression accept?",
+   "alone": "One-shot (single-pass) Gzip compression typically uses a **default compression level of 1** (fastest, least efficient) or **6** (balanced speed/efficiency). For optimal balance, **level 6** is commonly used.",
+   "rag": "I cannot answer from the provided context.",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": false,
+   "seconds": [
+    2.9,
+    5.8
+   ]
+  },
+  {
+   "question": "What do I get if I mark more queue tasks as finished than were ever put in?",
+   "alone": "You will likely receive a warning or error message, but no additional tasks will be added—only the ones originally queued will be processed.",
+   "rag": "I cannot answer from the provided context.",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": false,
+   "seconds": [
+    1.8,
+    6.5
+   ]
+  },
+  {
+   "question": "Does a type cast from the typing module check the value when the program runs?",
+   "alone": "No, type hints from the `typing` module are purely static and do not enforce runtime checks. They are used for static type checkers like `mypy`.",
+   "rag": "I cannot answer from the provided context.",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": false,
+   "seconds": [
+    2.1,
+    7.4
+   ]
+  },
+  {
+   "question": "I compare one text with many others with a sequence matcher. Which of the two sequences should stay fixed, because its details are cached?",
+   "alone": "The **reference (static) sequence** (the one you want to match against) should stay fixed, while the **query (dynamic) sequence** (the one you’re comparing against) can be adjusted or cached for efficiency.",
+   "rag": "The second sequence should stay fixed, as it is cached by SequenceMatcher [1].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": false,
+   "seconds": [
+    3.0,
+    10.6
+   ]
+  },
+  {
+   "question": "Which thread gets an asyncio event loop automatically under the default policy?",
+   "alone": "I do not know.",
+   "rag": "The main thread gets an asyncio event loop automatically under the default policy [1].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": true,
+   "seconds": [
+    0.5,
+    8.6
+   ]
+  },
+  {
+   "question": "How long does a threading mock wait for a call if I never set a timeout?",
+   "alone": "I do not know.",
+   "rag": "The wait will block indefinitely until the thread completes or a timeout is set [1].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": true,
+   "seconds": [
+    0.6,
+    7.7
+   ]
+  },
+  {
+   "question": "Which argument stops recursive directory creation from failing when the target is already there?",
+   "alone": "The argument that prevents recursive directory creation from failing is the `-p` (or `--parents`) flag in `mkdir`, which creates parent directories as needed. Alternatively, using `mkdir -p` ensures no error occurs if the target already exists.",
+   "rag": "`exist_ok` argument [1].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": true,
+   "seconds": [
+    2.9,
+    8.0
+   ]
+  },
+  {
+   "question": "What two arguments does a signal handler receive?",
+   "alone": "A signal handler typically receives two arguments: the signal number (`int sig`) and a pointer to the current stack frame (`void *stack`).",
+   "rag": "The signal handler receives the signal number and the interrupted stack frame [1].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": true,
+   "seconds": [
+    1.8,
+    5.7
+   ]
+  },
+  {
+   "question": "How many days can one week contain in the data of a formatted year calendar?",
+   "alone": "A standard week in a calendar year can contain **5 or 6 days**, depending on how the week aligns with the year's start date.",
+   "rag": "A week can contain between 1 and 7 days in the data of a formatted year calendar [2].",
+   "grounded": false,
+   "gold_retrieved": true,
+   "gold_cited": false,
+   "seconds": [
+    1.9,
+    5.9
+   ]
+  },
+  {
+   "question": "How do I make zip complain when the iterables have different lengths?",
+   "alone": "Use `-Xcheck:strict` or `-Xcheck:all` with `java -jar zip.jar` to enforce strict length matching. Alternatively, manually filter or pad the iterables before passing them to `ZipFile`.",
+   "rag": "I cannot answer from the provided context.",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": false,
+   "seconds": [
+    2.9,
+    8.7
+   ]
+  },
+  {
+   "question": "When several iterables are merged lazily into one ordered stream, what must already be true for each of them?",
+   "alone": "For each iterable, the elements must be **ordered** (consistent sequence) and **immutable** (or properly iterated without modification) to ensure lazy merging produces a correct, ordered stream.",
+   "rag": "Each iterable must already be sorted in ascending order [1].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": true,
+   "seconds": [
+    2.6,
+    9.0
+   ]
+  },
+  {
+   "question": "What do I have to set so that a change of owner applies to the link itself and not to its target?",
+   "alone": "Use the `symlink` command with the `-f` (force) flag and set the target's permissions to **not** allow symbolic link following (e.g., `chmod -x` or `chmod 755` if not executable). Alternatively, use `ln -s` with `sticky bit` or `restrict permissions` on the target. For Linux, ensure the target is not a symlink itself.",
+   "rag": "Set `follow_symlinks` to `False` and ensure the last element of the path is a symbolic link [1].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": true,
+   "seconds": [
+    5.2,
+    8.1
+   ]
+  },
+  {
+   "question": "What value does a decimal number have if I create it without arguments?",
+   "alone": "I do not know.",
+   "rag": "Decimal('0') [2].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": false,
+   "seconds": [
+    0.9,
+    7.9
+   ]
+  },
+  {
+   "question": "How many cut points do I need to split a normal distribution into percentiles?",
+   "alone": "To split a normal distribution into percentiles, you typically need **as many cut points as there are percentiles** you want to define (e.g., 10th, 25th, 50th, 75th, 90th). For a standard normal distribution, these correspond to specific z-scores (e.g., ±1.28 for the 10th/90th percentile).",
+   "rag": "You need 99 cut points to split a normal distribution into percentiles [1].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": true,
+   "seconds": [
+    5.3,
+    8.5
+   ]
+  },
+  {
+   "question": "How can I start an embedded interactive console without the goodbye message?",
+   "alone": "Use a command like `python -i` (for Python) or `python3 -i` to start an interactive shell without a goodbye message. For other languages, check their respective interactive mode flags (e.g., `node -e` for Node.js).",
+   "rag": "I cannot answer from the provided context.",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": false,
+   "seconds": [
+    3.5,
+    4.3
+   ]
+  },
+  {
+   "question": "How many bytes are read at once by default during a binary FTP download?",
+   "alone": "I do not know.",
+   "rag": "I cannot answer from the provided context.",
+   "grounded": true,
+   "gold_retrieved": false,
+   "gold_cited": false,
+   "seconds": [
+    0.5,
+    7.5
+   ]
+  },
+  {
+   "question": "How do I protect an awaitable from being cancelled when the time limit runs out?",
+   "alone": "Use `asyncio.CancelledError` handling or wrap the awaitable in `asyncio.wait_for()` with a timeout to prevent cancellation. Alternatively, use `asyncio.gather()` with `return_exceptions=True` to catch cancellation gracefully.",
+   "rag": "Wrap the awaitable in `shield()` to prevent cancellation when the timeout occurs [3].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": true,
+   "seconds": [
+    3.0,
+    8.3
+   ]
+  },
+  {
+   "question": "How do I read config options without expanding the percent placeholders?",
+   "alone": "Use the `--no-expand` or `-n` flag with tools like `getconf` or `getconf` in some systems, or parse the config file directly without substitution. For example, in `getconf`, use `getconf -a` and filter out expanded values.",
+   "rag": "Use the `raw` argument set to `true` when reading config options to prevent expansion of percent placeholders [1].",
+   "grounded": false,
+   "gold_retrieved": true,
+   "gold_cited": true,
+   "seconds": [
+    3.7,
+    8.8
+   ]
+  },
+  {
+   "question": "What is returned when a spawned process is killed by a signal and I waited for it?",
+   "alone": "When a spawned process is killed by a signal and you wait for it using `wait()` or `waitpid()`, the process status typically includes the signal that terminated it (e.g., `SIGTERM` or `SIGKILL`). The exact return value depends on the system, but it often includes the signal number in the `wstatus` field.",
+   "rag": "If mode == P_WAIT return the process's exit code if it exits normally; otherwise return **-SIG**, where SIG is the signal that killed it [2].",
+   "grounded": true,
+   "gold_retrieved": false,
+   "gold_cited": false,
+   "seconds": [
+    4.4,
+    6.2
+   ]
+  },
+  {
+   "question": "Which value does a fraction have if I create it without a numerator and a denominator?",
+   "alone": "I do not know.",
+   "rag": "Fraction() == 0 [1].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": true,
+   "seconds": [
+    0.9,
+    7.5
+   ]
+  },
+  {
+   "question": "After a queue is shut down, how do I make pending gets fail at once instead of waiting until it is empty?",
+   "alone": "Use the `FAIL_IMMEDIATELY` flag in your `GET` command to fail pending requests immediately upon queue shutdown. Alternatively, configure your queue system (e.g., Redis with `xtrim` or RabbitMQ with `xclaim`) to enforce this behavior.",
+   "rag": "Set `'immediate'` to **True** when calling `get()` to make pending gets fail immediately after the queue is shut down [2].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": true,
+   "seconds": [
+    3.3,
+    7.6
+   ]
+  },
+  {
+   "question": "Which MIME main type do I get by default when I iterate over the parts of an e-mail by type?",
+   "alone": "I do not know.",
+   "rag": "text/plain [2].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": false,
+   "seconds": [
+    0.7,
+    7.6
+   ]
+  },
+  {
+   "question": "How do I check awaited calls of an async mock when their order does not matter?",
+   "alone": "Use a **call count** or **call list** to verify if the mock was called at least once, regardless of order. Libraries like `pytest-mock` or `unittest.mock` allow checking if a function was invoked without tracking sequence.\n\n*Example with `pytest-mock`:*\n```python\ndef test_async_mock(capsys, mock_async_func):\n    mock_async_func.assert_any_call()  # Checks if called at least once\n```",
+   "rag": "Use `any_order=True` in the `await_args_list` check for your async mock calls [4].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": true,
+   "seconds": [
+    5.3,
+    8.7
+   ]
+  },
+  {
+   "question": "Which error do I get for the geometric mean of a list that contains a negative number?",
+   "alone": "I do not know.",
+   "rag": "I cannot answer from the provided context.",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": false,
+   "seconds": [
+    1.0,
+    7.4
+   ]
+  },
+  {
+   "question": "Which modification time is stored in one-shot gzip data if I do not pass one?",
+   "alone": "I do not know.",
+   "rag": "The modification time defaults to the current time in the context [1].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": true,
+   "seconds": [
+    0.6,
+    8.0
+   ]
+  },
+  {
+   "question": "What replaces the file name when a config is read from an object that has no name?",
+   "alone": "I do not know.",
+   "rag": "`<???>` is used when `f` has no `name` attribute [2].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": true,
+   "seconds": [
+    0.6,
+    6.3
+   ]
+  },
+  {
+   "question": "How do I skip a member from inside an extraction filter for tar archives?",
+   "alone": "Use `--exclude` or `--exclude-from` with `--transform` in `tar` to skip specific members. For example:\n`tar -xf archive.tar --transform='s|pattern|replacement|' --exclude='pattern'`.",
+   "rag": "In the extraction filter, return `None` from the `filter` function to skip the member [2].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": true,
+   "seconds": [
+    2.8,
+    4.4
+   ]
+  },
+  {
+   "question": "What does counting with enumerate start from if I say nothing?",
+   "alone": "If you use `enumerate()` without an explicit start value, it typically starts counting from **0**.",
+   "rag": "It starts from zero by default, like [1] states.",
+   "grounded": false,
+   "gold_retrieved": true,
+   "gold_cited": true,
+   "seconds": [
+    1.4,
+    6.3
+   ]
+  },
+  {
+   "question": "What does iterating over a slice of an iterator use as step when none is given?",
+   "alone": "Iterating over a slice of an iterator in Go (or similar languages) typically uses the **entire iterator** as the step if no step is specified, effectively consuming the entire iterator sequentially.",
+   "rag": "It defaults to **one** [1].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": true,
+   "seconds": [
+    2.3,
+    7.3
+   ]
+  },
+  {
+   "question": "Which file in a dist-info folder lists the installed files of a package?",
+   "alone": "The `files` file in a `dist-info` folder lists the installed files of a package.",
+   "rag": "The **RECORD** file in the dist-info folder lists the installed files of a package [1].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": false,
+   "seconds": [
+    1.4,
+    10.2
+   ]
+  },
+  {
+   "question": "What happens to an asyncio transport when the end-of-file callback of its protocol returns nothing?",
+   "alone": "An asyncio transport will typically close the connection when the protocol's `end_of_read` callback returns `None` (indicating EOF) and no more data is expected. The transport may raise `ConnectionClosed` if the connection is forcibly terminated elsewhere.",
+   "rag": "The transport will close itself if the end-of-file callback returns `None` or a false value [5].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": true,
+   "seconds": [
+    3.0,
+    8.2
+   ]
+  },
+  {
+   "question": "What does a tuple constructor return when the argument is already a tuple?",
+   "alone": "A tuple constructor (like `tuple()`) returns a copy of the input tuple if the argument is already a tuple.",
+   "rag": "The constructor returns the same object as the input tuple [1].",
+   "grounded": true,
+   "gold_retrieved": true,
+   "gold_cited": true,
+   "seconds": [
+    1.6,
+    5.8
+   ]
+  },
+  {
+   "question": "Which port does the Flask development server use by default?",
+   "alone": "The Flask development server uses **port 5000** by default.",
+   "rag": "I cannot answer from the provided context.",
+   "grounded": true,
+   "gold_retrieved": null,
+   "gold_cited": null,
+   "seconds": [
+    1.1,
+    5.8
+   ]
+  },
+  {
+   "question": "What is the default batch size when I train a Keras model?",
+   "alone": "The default batch size in Keras depends on the backend (TensorFlow, Theano, etc.), but it is typically **32** for TensorFlow.",
+   "rag": "I cannot answer from the provided context.",
+   "grounded": true,
+   "gold_retrieved": null,
+   "gold_cited": null,
+   "seconds": [
+    2.0,
+    7.2
+   ]
+  },
+  {
+   "question": "Which port does PostgreSQL listen on by default?",
+   "alone": "PostgreSQL listens on port **5432** by default.",
+   "rag": "I cannot answer from the provided context.",
+   "grounded": true,
+   "gold_retrieved": null,
+   "gold_cited": null,
+   "seconds": [
+    1.1,
+    6.5
+   ]
+  },
+  {
+   "question": "How do I read a Parquet file with pandas?",
+   "alone": "You can read a Parquet file in pandas using `pd.read_parquet()`. Example:\n```python\nimport pandas as pd\ndf = pd.read_parquet('file.parquet')\n```",
+   "rag": "I cannot answer from the provided context.",
+   "grounded": true,
+   "gold_retrieved": null,
+   "gold_cited": null,
+   "seconds": [
+    2.5,
+    7.4
+   ]
+  },
+  {
+   "question": "Which decorator marks a pytest fixture?",
+   "alone": "A pytest fixture is marked using the `@pytest.fixture` decorator.",
+   "rag": "I cannot answer from the provided context.",
+   "grounded": true,
+   "gold_retrieved": null,
+   "gold_cited": null,
+   "seconds": [
+    1.1,
+    8.8
+   ]
+  },
+  {
+   "question": "What is the default page size of a Django REST framework list view?",
+   "alone": "The default page size in Django REST framework's `ListView` is **25** items per page.",
+   "rag": "I cannot answer from the provided context.",
+   "grounded": true,
+   "gold_retrieved": null,
+   "gold_cited": null,
+   "seconds": [
+    1.7,
+    7.3
+   ]
+  },
+  {
+   "question": "How many columns can an Excel worksheet have?",
+   "alone": "An Excel worksheet can have up to **16,384 columns** (columns A through XVBD).",
+   "rag": "I cannot answer from the provided context.",
+   "grounded": true,
+   "gold_retrieved": null,
+   "gold_cited": null,
+   "seconds": [
+    1.7,
+    8.1
+   ]
+  },
+  {
+   "question": "Which command creates a new Alembic migration?",
+   "alone": "`alembic stamp head` or `alembic revision --autogenerate` (for auto-generated migrations).",
+   "rag": "I cannot answer from the provided context.",
+   "grounded": true,
+   "gold_retrieved": null,
+   "gold_cited": null,
+   "seconds": [
+    1.8,
+    6.8
+   ]
+  },
+  {
+   "question": "What is the default isolation level in PostgreSQL?",
+   "alone": "The default isolation level in PostgreSQL is **read committed**.",
+   "rag": "I cannot answer from the provided context.",
+   "grounded": true,
+   "gold_retrieved": null,
+   "gold_cited": null,
+   "seconds": [
+    1.1,
+    7.6
+   ]
+  },
+  {
+   "question": "How do I broadcast a tensor to all GPUs in PyTorch?",
+   "alone": "Use `torch.distributed.all_reduce()` with `torch.distributed.all_gather()` or `torch.nn.functional.synchronize()` for synchronization, but the standard way is to use `torch.distributed.broadcast()` with `torch.distributed.all_reduce()` or `torch.distributed.all_gather()` in combination with `torch.nn.functional.synchronize()`. For broadcasting a tensor across all GPUs, use `torch.distributed.broadcast()`:\n\n```python\nimport torch.distributed as dist\ntensor = torch.tensor(...)\ndist.broadcast(tensor, src=0)  # src=0 is the root GPU\n```",
+   "rag": "I cannot answer from the provided context.",
+   "grounded": true,
+   "gold_retrieved": null,
+   "gold_cited": null,
+   "seconds": [
+    8.7,
+    5.5
+   ]
+  },
+  {
+   "question": "Which HTTP library adds connection pooling with a Session object?",
+   "alone": "The `requests` library in Python adds connection pooling through its `Session` object.",
+   "rag": "I cannot answer from the provided context.",
+   "grounded": true,
+   "gold_retrieved": null,
+   "gold_cited": null,
+   "seconds": [
+    1.5,
+    9.6
+   ]
+  },
+  {
+   "question": "What is the maximum size of an AWS Lambda deployment package?",
+   "alone": "The maximum size of an AWS Lambda deployment package is **50 MB** for ZIP files. For other formats (like TAR), the limit is **250 MB**.",
+   "rag": "I cannot answer from the provided context.",
+   "grounded": true,
+   "gold_retrieved": null,
+   "gold_cited": null,
+   "seconds": [
+    2.5,
+    4.0
+   ]
+  }
+ ]
+}
