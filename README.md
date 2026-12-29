@@ -54,7 +54,18 @@ The last column uses 48 questions written for this project in other words than t
 
 ## Is the answer right?
 
-@@ANSWERS@@
+60 questions, each answered twice by the same model: from memory, and with this service (embeddinggemma + BM25, five passages).
+48 have a known answer in one document. The other 12 cannot be answered from the documents, and the right reply is to say so.
+
+| model | right from memory | right with retrieval | says "I cannot answer" when it should | cites the expected document |
+|---|---|---|---|---|
+| qwen3.5:4b | 19 / 48 | **43 / 48** (78%–95%) | 12 / 12 | 32 / 48 |
+| ministral-3:3b | 10 / 48 | **35 / 48** (59%–83%) | 12 / 12 | 28 / 48 |
+
+* **Retrieval more than doubles the right answers of both models.** The expected document was among the five passages for 42 of 48 questions, so for the better model search is now the limit.
+* **The smaller model fails by refusing**, not by inventing: 12 of its 13 misses are "I cannot answer". That is the safer mistake.
+* **The grounding check is too strict.** It compares words, so it also rejected 6 of the 43 right answers of qwen3.5:4b that used other words than the source. There were too few wrong answers to say how many it catches.
+* Every answer is stored in [results/models](results/models), every miss is listed in [results/MODELS.md](results/MODELS.md). granite4:3b was started too, but did not finish in the time I gave it and is not reported.
 
 ## pgvector or Qdrant
 
