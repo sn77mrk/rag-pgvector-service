@@ -19,7 +19,7 @@ import numpy as np
 
 from .config import Settings
 from .db import Store
-from .embeddings import HashingEmbedder
+from .embeddings import Embedder, HashingEmbedder
 from .llm import ExtractiveStubLLM
 from .models import Hit, SearchMode
 from .rerank import CoverageReranker, Reranker
@@ -81,15 +81,17 @@ def score_ranking(results: list[list[Hit]], queries: list[dict[str, str]]) -> di
         for k in hit:
             hit[k].append(1.0 if rank and rank <= k else 0.0)
     m, lo, hi = _ci(nd)
-    return {"ndcg@10": m, "ndcg_ci": [lo, hi], "recall@1": float(np.mean(hit[1])), "recall@5": float(np.mean(hit[5])),
+    return {"per_query": nd, "ndcg@10": m, "ndcg_ci": [lo, hi], "recall@1": float(np.mean(hit[1])), "recall@5": float(np.mean(hit[5])),
             "recall@10": float(np.mean(hit[10])), "mrr": float(np.mean(rr))}
 
 
-async def build_index(n_docs: int) -> tuple[RagService, list[dict[str, str]], float, list[str]]:
-    cfg = Settings(embed_dim=256, chunk_tokens=120, chunk_overlap=20)
-    store = await Store.open(cfg.dsn, cfg.embed_dim)
+async def build_index(n_docs: int, embedder: Embedder | None = None,
+                      dsn: str | None = None) -> tuple[RagService, list[dict[str, str]], float, list[str]]:
+    emb = embedder or HashingEmbedder(256)
+    cfg = Settings(embed_dim=emb.dim, chunk_tokens=120, chunk_overlap=20)
+    store = await Store.open(dsn or cfg.dsn, cfg.embed_dim)
     await store.reset()
-    svc = RagService(store, HashingEmbedder(cfg.embed_dim), ExtractiveStubLLM(), cfg)
+    svc = RagService(store, emb, ExtractiveStubLLM(), cfg)
     items = load_benchmark(n_docs)
     kinds = ["md", "html", "pdf"]
     t0 = time.perf_counter()
@@ -124,7 +126,9 @@ async def run(n_docs: int = 1200, n_queries: int = N_QUERIES, answer_queries: in
                 t = time.perf_counter()
                 results.append(await svc.retrieve(q["query"], mode, 30, reranker is not None))
                 lat.append((time.perf_counter() - t) * 1000)
-            table.append({"method": label, **score_ranking(results, queries),
+            scores = score_ranking(results, queries)
+            del scores["per_query"]
+            table.append({"method": label, **scores,
                           "latency_ms_p50": float(np.percentile(lat, 50)), "latency_ms_p95": float(np.percentile(lat, 95))})
         grounded = cited_gold = refused = 0
         sample = queries[:answer_queries]

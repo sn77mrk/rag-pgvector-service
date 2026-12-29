@@ -13,6 +13,13 @@ class Settings(BaseSettings):
 
     dsn: str = "postgresql://postgres:postgres@localhost:5432/ragtest"
     embed_dim: int = Field(256, ge=16, le=4096)
+    embed_base_url: str | None = None        # OpenAI-compatible endpoint; None -> hashing baseline
+    embed_model: str = "embeddinggemma"
+    embed_api_key: str | None = None
+    embed_query_prefix: str = ""             # many retrieval models expect a different prefix for questions and for passages
+    embed_document_prefix: str = ""
+    reranker: Literal["coverage", "cross-encoder"] = "coverage"
+    cross_encoder_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"
     chunk_tokens: int = Field(120, ge=20, le=2000)
     chunk_overlap: int = Field(20, ge=0)
     candidate_depth: int = Field(40, ge=5, le=500)
@@ -26,4 +33,6 @@ class Settings(BaseSettings):
     llm_base_url: str | None = None          # OpenAI-compatible endpoint; None -> deterministic extractive stub
     llm_model: str = "gpt-4o-mini"
     llm_api_key: str | None = None
+    llm_reasoning_effort: str | None = None  # for example "none" to switch thinking off
+    llm_timeout: float = Field(60, gt=0)
     max_upload_bytes: int = 5_000_000

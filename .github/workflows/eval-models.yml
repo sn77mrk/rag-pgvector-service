@@ -1,0 +1,76 @@
+# Learned embedding models and language models, served by Ollama on a free GitHub runner (no GPU). The raw results
+# are committed to the branch that started the run.
+# Start it from the Actions tab, or push a branch named eval-retrieval/<x> or eval-answers/<x>.
+name: eval-models
+on:
+  workflow_dispatch:
+  push:
+    branches: ["eval-retrieval/**", "eval-answers/**"]
+jobs:
+  retrieval:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref_name, 'eval-retrieval/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        embedder: ["none", "all-minilm", "nomic-embed-text", "embeddinggemma", "qwen3-embedding:0.6b"]
+    env: { EMBEDDER: "${{ matrix.embedder }}" }
+    services: &services
+      postgres:
+        image: pgvector/pgvector:pg16
+        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: ragtest }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt fastembed
+      - run: curl -fsSL https://ollama.com/install.sh | sh
+      - if: matrix.embedder != 'none'
+        run: ollama pull "$EMBEDDER"
+      - run: python scripts/eval_models.py retrieval --embedder "$EMBEDDER"
+      - run: echo "ARTIFACT=retrieval-$(echo "$EMBEDDER" | tr ':/' '--')" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ env.ARTIFACT }}", path: results/models/ }
+  answers:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref_name, 'eval-answers/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ["qwen3.5:4b", "granite4:3b", "ministral-3:3b"]
+    env: { MODEL: "${{ matrix.model }}", EMBEDDER: embeddinggemma, OLLAMA_CONTEXT_LENGTH: "8192" }
+    services: *services
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt fastembed
+      - run: curl -fsSL https://ollama.com/install.sh | sh
+      - run: ollama pull "$EMBEDDER" && ollama pull "$MODEL"
+      - run: |
+          python scripts/eval_models.py answers --model "$MODEL" --embedder "$EMBEDDER" \
+            --note "Ollama $(ollama --version | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | tail -1) on a GitHub runner without a GPU, thinking off, $(date -u +%F)"
+      - run: echo "ARTIFACT=answers-$(echo "$MODEL" | tr ':/' '--')" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ env.ARTIFACT }}", path: results/models/ }
+  collect:
+    needs: [retrieval, answers]
+    if: always() && contains(needs.*.result, 'success')
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with: { path: results/models, merge-multiple: true }
+      - run: python scripts/eval_models.py report | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results && git commit -m "Results of the model evaluation" && git push

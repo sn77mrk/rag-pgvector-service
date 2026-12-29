@@ -69,7 +69,7 @@ class RagService:
             if mode in ("bm25", "fts"):
                 hits = await self.store.search_lexical(query, depth, mode)
             else:
-                qv = (await self.embedder.embed([query]))[0]
+                qv = await self.embedder.embed_query(query)
                 weight = self.embedder.fusion_weight if self.cfg.vector_weight is None else self.cfg.vector_weight
                 hits = (await self.vector_search(qv, depth) if mode == "vector"
                         else await self.store.search_hybrid(query, qv, depth, depth, self.cfg.lexical, weight, self.vector_search))

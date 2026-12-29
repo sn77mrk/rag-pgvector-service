@@ -18,3 +18,7 @@ python_version = "3.12"
 strict = true
 files = ["src"]
 plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["fastembed.*"]          # optional, only for the cross-encoder
+ignore_missing_imports = true
