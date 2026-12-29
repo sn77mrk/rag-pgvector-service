@@ -1,0 +1,29 @@
+# The same service with real models from Ollama, all on this machine (first start downloads about 4 GB):
+#   docker compose -f docker-compose.yml -f docker-compose.models.yml up -d --build --wait
+services:
+  ollama:
+    image: ollama/ollama:0.40.26
+    volumes: ["ollama:/root/.ollama"]
+    environment: { OLLAMA_CONTEXT_LENGTH: "8192" }
+    healthcheck: { test: ["CMD", "ollama", "list"], interval: 3s, retries: 20 }
+  pull:
+    image: ollama/ollama:0.40.26
+    environment: { OLLAMA_HOST: "ollama:11434" }
+    entrypoint: ["sh", "-c", "ollama pull embeddinggemma && ollama pull granite4:3b"]
+    depends_on: { ollama: { condition: service_healthy } }
+  api:
+    environment:
+      RAG_DSN: postgresql://postgres:postgres@db:5432/ragmodels    # 768-number vectors do not fit into the default database
+      RAG_EMBED_BASE_URL: http://ollama:11434/v1
+      RAG_EMBED_MODEL: embeddinggemma
+      RAG_EMBED_DIM: "768"
+      RAG_EMBED_QUERY_PREFIX: "task: search result | query: "
+      RAG_EMBED_DOCUMENT_PREFIX: "title: none | text: "
+      RAG_LLM_BASE_URL: http://ollama:11434/v1
+      RAG_LLM_MODEL: granite4:3b
+      RAG_LLM_TIMEOUT: "300"
+    depends_on:
+      pull: { condition: service_completed_successfully }
+  db:
+    environment: { POSTGRES_DB: ragmodels }
+volumes: { ollama: {} }

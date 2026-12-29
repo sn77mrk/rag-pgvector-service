@@ -64,7 +64,7 @@ class EmbeddingError(RuntimeError):
 
 
 class OpenAICompatEmbedder:
-    fusion_weight = 1.0
+    fusion_weight = 4.0       # chosen on development queries for four embedding models, see results/MODELS.md
 
     def __init__(self, base_url: str, model: str, api_key: str | None, dim: int,
                  client: httpx.AsyncClient | None = None, batch: int = 64, retries: int = 3,

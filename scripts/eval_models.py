@@ -213,8 +213,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("what", choices=["retrieval", "answers", "report"])
     ap.add_argument("--embedder", default="none")
-    ap.add_argument("--weight", type=float, default=1.0)
-    ap.add_argument("--no-cross-encoder", action="store_true")
+    ap.add_argument("--weight", type=float, default=OpenAICompatEmbedder.fusion_weight)
+    ap.add_argument("--cross-encoder", action="store_true")
     ap.add_argument("--model", default="qwen3.5:4b")
     ap.add_argument("--base-url", default="http://localhost:11434/v1")
     ap.add_argument("--note", default="")
@@ -222,7 +222,7 @@ def main() -> None:
     if a.what == "retrieval":
         asyncio.run(retrieval(a.embedder, a.base_url))
     elif a.what == "answers":
-        asyncio.run(answers(a.model, a.embedder, a.weight, not a.no_cross_encoder, a.base_url, a.note))
+        asyncio.run(answers(a.model, a.embedder, a.weight, a.cross_encoder, a.base_url, a.note))
     print(report())
 
 
