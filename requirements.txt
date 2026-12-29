@@ -4,6 +4,7 @@ pydantic>=2
 pydantic-settings
 psycopg[binary,pool]
 pgvector
+qdrant-client>=1.15,<1.17
 httpx
 prometheus-client
 opentelemetry-api

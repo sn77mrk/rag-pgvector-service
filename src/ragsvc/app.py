@@ -1,10 +1,13 @@
 """FastAPI application (async)."""
 from __future__ import annotations
 
+import asyncio
+import logging
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import Depends, FastAPI, File, HTTPException, Request, Response, UploadFile
+from qdrant_client import AsyncQdrantClient
 
 from .config import Settings
 from .db import Store
@@ -13,7 +16,22 @@ from .llm import LLM, ExtractiveStubLLM, OpenAICompatLLM
 from .models import AnswerResponse, IngestResult, SearchRequest, SearchResponse
 from .observability import Metrics
 from .parsing import UnsupportedFormat
+from .qdrant_index import QdrantIndex
 from .service import RagService
+
+
+log = logging.getLogger("ragsvc")
+
+
+async def keep_in_sync(index: QdrantIndex, pause: float) -> None:
+    """Background task: empty the outbox, wait, look again. If Qdrant is down the rows stay and are tried again."""
+    while True:
+        try:
+            while await index.sync():
+                pass
+        except Exception:
+            log.exception("Qdrant sync failed, will retry")
+        await asyncio.sleep(pause)
 
 
 def create_app(settings: Settings | None = None, embedder: Embedder | None = None, llm: LLM | None = None) -> FastAPI:
@@ -24,10 +42,21 @@ def create_app(settings: Settings | None = None, embedder: Embedder | None = Non
         emb = embedder or HashingEmbedder(cfg.embed_dim)
         model: LLM = llm or (OpenAICompatLLM(cfg.llm_base_url, cfg.llm_model, cfg.llm_api_key) if cfg.llm_base_url else ExtractiveStubLLM())
         store = await Store.open(cfg.dsn, emb.dim)
-        app.state.service = RagService(store, emb, model, cfg, Metrics())
+        index: QdrantIndex | None = None
+        task: asyncio.Task[None] | None = None
+        if cfg.vector_backend == "qdrant":
+            index = QdrantIndex(store, AsyncQdrantClient(url=cfg.qdrant_url, api_key=cfg.qdrant_api_key))
+            await index.setup()
+            task = asyncio.create_task(keep_in_sync(index, cfg.qdrant_sync_seconds))
+        app.state.service = RagService(store, emb, model, cfg, Metrics(), vector_search=index.search if index else None)
         try:
             yield
         finally:
+            if task and index:
+                task.cancel()
+                with suppress(asyncio.CancelledError):
+                    await task
+                await index.client.close()
             await store.close()
 
     app = FastAPI(title="ragsvc", version="0.1.0", lifespan=lifespan)

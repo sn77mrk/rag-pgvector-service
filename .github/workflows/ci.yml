@@ -12,6 +12,9 @@ jobs:
         ports: ["5432:5432"]
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+      qdrant:
+        image: qdrant/qdrant:v1.15.5
+        ports: ["6333:6333"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,5 +22,9 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: PYTHONPATH=src mypy src
+      - name: Wait for Qdrant            # its image has no curl for a container health check
+        run: timeout 60 sh -c 'until curl -sf localhost:6333/readyz; do sleep 1; done'
       - run: python -m pytest -q
       - run: python scripts/run_eval.py --quick
+      - name: Compare pgvector and Qdrant
+        run: python scripts/compare_vector_backends.py | tee -a "$GITHUB_STEP_SUMMARY"

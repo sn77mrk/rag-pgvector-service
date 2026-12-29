@@ -8,7 +8,7 @@ from __future__ import annotations
 import hashlib
 import re
 from collections import defaultdict
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from typing import Sequence
 
@@ -20,6 +20,8 @@ from psycopg_pool import AsyncConnectionPool
 
 from .chunking import Chunk
 from .models import Hit, IngestResult
+
+VectorSearch = Callable[[list[float], int], Awaitable[list[Hit]]]
 
 SCHEMA = """
 CREATE EXTENSION IF NOT EXISTS vector;
@@ -213,8 +215,8 @@ class Store:
         return await (self.search_bm25(query, k) if method == "bm25" else self.search_fts(query, k))
 
     async def search_hybrid(self, query: str, qvec: list[float], k: int, depth: int = 40, lexical: str = "bm25",
-                            vector_weight: float = 1.0) -> list[Hit]:
-        v = await self.search_vector(qvec, depth)
+                            vector_weight: float = 1.0, vector_search: VectorSearch | None = None) -> list[Hit]:
+        v = await (vector_search or self.search_vector)(qvec, depth)
         f = await self.search_lexical(query, depth, lexical)
         by_id = {h.chunk_id: h for h in v + f}
         fused = rrf([[h.chunk_id for h in v], [h.chunk_id for h in f]], weights=[vector_weight, 1.0])[:k]

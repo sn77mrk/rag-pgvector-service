@@ -9,6 +9,10 @@ services:
       test: ["CMD", "pg_isready", "-U", "postgres"]
       interval: 5s
       retries: 10
+  qdrant:                               # only for RAG_VECTOR_BACKEND=qdrant
+    image: qdrant/qdrant:v1.15.5
+    profiles: ["qdrant"]
+    ports: ["6333:6333"]
   api:
     build: .
     environment:

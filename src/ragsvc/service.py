@@ -7,7 +7,7 @@ from typing import Any
 
 from .chunking import chunk_sections
 from .config import Settings
-from .db import Store
+from .db import Store, VectorSearch
 from .embeddings import Embedder
 from .guard import redact_pii, screen_hits
 from .llm import LLM, SEARCH_TOOL, SYSTEM_PROMPT, run_tool_loop
@@ -47,10 +47,11 @@ def check_grounding(answer: str, hits: list[Hit], min_overlap: float = 0.5) -> b
 
 class RagService:
     def __init__(self, store: Store, embedder: Embedder, llm: LLM, settings: Settings,
-                 metrics: Metrics | None = None, reranker: Reranker | None = None):
+                 metrics: Metrics | None = None, reranker: Reranker | None = None, vector_search: VectorSearch | None = None):
         self.store, self.embedder, self.llm, self.cfg = store, embedder, llm, settings
         self.metrics = metrics or Metrics()
         self.reranker = reranker or CoverageReranker()
+        self.vector_search = vector_search or store.search_vector
 
     async def ingest_file(self, filename: str, data: bytes, title: str | None = None) -> IngestResult:
         with timed(self.metrics, "parse", filename=filename):
@@ -70,8 +71,8 @@ class RagService:
             else:
                 qv = (await self.embedder.embed([query]))[0]
                 weight = self.embedder.fusion_weight if self.cfg.vector_weight is None else self.cfg.vector_weight
-                hits = (await self.store.search_vector(qv, depth) if mode == "vector"
-                        else await self.store.search_hybrid(query, qv, depth, depth, self.cfg.lexical, weight))
+                hits = (await self.vector_search(qv, depth) if mode == "vector"
+                        else await self.store.search_hybrid(query, qv, depth, depth, self.cfg.lexical, weight, self.vector_search))
         if rerank:
             with timed(self.metrics, "rerank", n=len(hits)):
                 return await self.reranker.rerank(query, hits, top_k)

@@ -18,6 +18,10 @@ class Settings(BaseSettings):
     candidate_depth: int = Field(40, ge=5, le=500)
     lexical: Literal["bm25", "fts"] = "bm25"      # keyword stage of hybrid search
     vector_weight: float | None = Field(None, ge=0)   # None -> the embedder's own fusion_weight
+    vector_backend: Literal["pgvector", "qdrant"] = "pgvector"
+    qdrant_url: str = "http://localhost:6333"
+    qdrant_api_key: str | None = None
+    qdrant_sync_seconds: float = Field(1.0, gt=0)   # pause between two looks at the outbox
     top_k: int = Field(5, ge=1, le=50)
     llm_base_url: str | None = None          # OpenAI-compatible endpoint; None -> deterministic extractive stub
     llm_model: str = "gpt-4o-mini"
