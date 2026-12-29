@@ -1,0 +1,14 @@
+name: check-compose
+on: { push: { branches: ["check/**"] } }
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f docker-compose.yml -f docker-compose.models.yml up -d --build --wait --wait-timeout 900
+      - run: python3 scripts/load_demo.py http://localhost:8000 150
+      - run: |
+          curl -sf localhost:8000/answer -H 'content-type: application/json' -d '{"query": "Which two characters replace plus and slash in the URL-safe base64 alphabet?"}' | tee answer.json
+          python3 -c "import json; a = json.load(open('answer.json')); print('::notice::' + json.dumps(a)); assert a['citations'], a"
+      - if: always()
+        run: docker compose -f docker-compose.yml -f docker-compose.models.yml ps -a; docker compose -f docker-compose.yml -f docker-compose.models.yml logs --tail 40
