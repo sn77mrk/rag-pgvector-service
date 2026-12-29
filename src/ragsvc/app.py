@@ -5,8 +5,10 @@ import asyncio
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, suppress
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, HTTPException, Request, Response, UploadFile
+from fastapi.responses import HTMLResponse
 from qdrant_client import AsyncQdrantClient
 
 from .config import Settings
@@ -22,6 +24,7 @@ from .service import RagService
 
 
 log = logging.getLogger("ragsvc")
+PAGE = (Path(__file__).parent / "page.html").read_text(encoding="utf-8")
 
 
 async def keep_in_sync(index: QdrantIndex, pause: float) -> None:
@@ -77,6 +80,10 @@ def create_app(settings: Settings | None = None, embedder: Embedder | None = Non
 
     def svc(request: Request) -> RagService:
         return request.app.state.service  # type: ignore[no-any-return]
+
+    @app.get("/", response_class=HTMLResponse, include_in_schema=False)
+    async def page() -> str:
+        return PAGE
 
     @app.get("/health")
     async def health(s: RagService = Depends(svc)) -> dict[str, object]:

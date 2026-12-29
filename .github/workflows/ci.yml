@@ -28,3 +28,18 @@ jobs:
       - run: python scripts/run_eval.py --quick
       - name: Compare pgvector and Qdrant
         run: python scripts/compare_vector_backends.py | tee -a "$GITHUB_STEP_SUMMARY"
+
+  image:                                  # the application image, started the way a user starts it
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build --wait --wait-timeout 120
+      - run: python3 scripts/load_demo.py
+      - name: Ask a question
+        run: |
+          curl -sf localhost:8000/ | grep -q "Ask the documents"
+          curl -sf localhost:8000/answer -H 'content-type: application/json' \
+            -d '{"query": "What happens when a bounded semaphore is released too many times?"}' | tee answer.json
+          python3 -c "import json; a = json.load(open('answer.json')); assert a['citations'] and a['grounded'], a"
+      - if: failure()
+        run: docker compose logs
