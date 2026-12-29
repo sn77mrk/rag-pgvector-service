@@ -37,7 +37,7 @@
 {"question": "After a queue is shut down, how do I make pending gets fail at once instead of waiting until it is empty?", "doc": "queue.Queue.shutdown", "facts": ["immediate"]}
 {"question": "Which MIME main type do I get by default when I iterate over the parts of an e-mail by type?", "doc": "email.iterators.typed_subpart_iterator", "facts": ["text"]}
 {"question": "How do I check awaited calls of an async mock when their order does not matter?", "doc": "unittest.mock.AsyncMockMixin.assert_has_awaits", "facts": ["any_order"]}
-{"question": "What is the geometric mean if one of the numbers is zero?", "doc": "statistics.geometric_mean", "facts": ["\\bzero\\b|\\b0\\b"]}
+{"question": "Which error do I get for the geometric mean of a list that contains a negative number?", "doc": "statistics.geometric_mean", "facts": ["StatisticsError"]}
 {"question": "Which modification time is stored in one-shot gzip data if I do not pass one?", "doc": "gzip.compress", "facts": ["current"]}
 {"question": "What replaces the file name when a config is read from an object that has no name?", "doc": "configparser.RawConfigParser.read_file", "facts": ["\\?\\?\\?"]}
 {"question": "How do I skip a member from inside an extraction filter for tar archives?", "doc": "tarfile.TarFile.extract", "facts": ["None"]}
