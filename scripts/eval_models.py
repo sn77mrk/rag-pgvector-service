@@ -42,8 +42,8 @@ PREFIXES = {
 WEIGHTS = (0.0, 0.25, 0.5, 1.0, 2.0, 4.0)
 DEPTH = 40
 CLOSED_BOOK = "Answer the question in one or two sentences. If you do not know the answer, reply exactly: I do not know."
-REFUSED = re.compile(r"\b(cannot|can't|can not|could not|unable to) (be )?(answer|determin|find)|\bdo(es)? not (contain|mention|provide|specify|include|have)|"
-                     r"\bdo(n't| not) know|no (information|mention)|not (mentioned|provided|specified|contained)", re.I)
+REFUSED = re.compile(r"\b(cannot|can't|can not|could not|unable to) (be )?(answer|determin|find)|\bdo(n't| not) know|"
+                     r"(context|passages?|documents?)\b.{0,40}\b(do(es)? not|doesn't|don't) (contain|mention|provide|specify|include|have)", re.I)
 
 
 def fresh_database(name: str) -> str:
@@ -147,7 +147,7 @@ async def answers(model: str, embedder: str, weight: float, rerank: bool, url: s
 def correct(q: dict[str, Any], answer: str) -> bool:
     """Answerable: every fact is in the answer. Not answerable from the documents: the model has to say so."""
     refused = bool(REFUSED.search(answer))
-    return refused if q["doc"] is None else not (refused and len(answer) < 80) and all(re.search(p, answer, re.I) for p in q["facts"])
+    return refused if q["doc"] is None else not refused and all(re.search(p, answer, re.I) for p in q["facts"])
 
 
 def wilson(ok: int, n: int, z: float = 1.96) -> str:
@@ -182,16 +182,20 @@ def report() -> str:
     runs = [json.loads(p.read_text()) for p in sorted(OUT.glob("answers-*.json"))]
     if runs:
         n_a = sum(1 for q in QUESTIONS if q["doc"])
-        L += ["## Answers", "", f"{n_a} questions with a known answer in one document, and {len(QUESTIONS) - n_a} that the documents cannot answer (the right reply is to say so).", "",
-              "| Model | | Right answer | Says it does not know, when it should | Cites the right document | Passes the grounding check | Median s |", "|---|---|---|---|---|---|---|"]
+        L += ["## Answers", "", f"{n_a} questions with a known answer in one document, and {len(QUESTIONS) - n_a} that the documents cannot answer (the right reply is to say so).",
+              "\"No documents\" is the same model answering from memory. A refusal to a question with a known answer counts as wrong.", "",
+              "| Model | | Right answer | Says it does not know, when it should | Cites the right document | Grounding check stops | Median s |", "|---|---|---|---|---|---|---|"]
         for r in runs:
             by = {x["question"]: x for x in r["rows"]}
             for i, (key, label) in enumerate((("alone", "no documents"), ("rag", "with retrieval"))):
                 known = [correct(q, by[q["question"]][key]) for q in QUESTIONS if q["doc"]]
                 unknown = [correct(q, by[q["question"]][key]) for q in QUESTIONS if not q["doc"]]
                 cited = sum(bool(x["gold_cited"]) for x in r["rows"])
-                extra = f"{cited} / {n_a} | {sum(x['grounded'] for x in r['rows'])} / {len(QUESTIONS)}" if key == "rag" else " | "
-                L.append(f"| {r['model'] if i == 0 else ''} | {label} | {wilson(sum(known), len(known))} | {sum(unknown)} / {len(unknown)} | {extra} | "
+                said = [(correct(q, by[q["question"]]["rag"]), by[q["question"]]["grounded"]) for q in QUESTIONS if not REFUSED.search(by[q["question"]]["rag"])]
+                wrong, right = [g for ok, g in said if not ok], [g for ok, g in said if ok]
+                extra = (f"{sum(unknown)} / {len(unknown)} | {cited} / {n_a} | {wrong.count(False)} of {len(wrong)} wrong and {right.count(False)} of {len(right)} right answers"
+                         if key == "rag" else " | | ")
+                L.append(f"| {r['model'] if i == 0 else ''} | {label} | {wilson(sum(known), len(known))} | {extra} | "
                          f"{sorted(x['seconds'][i] for x in r['rows'])[len(r['rows']) // 2]:.0f} |")
         L += ["", *[f"* {r['model']}: {r['note']}; {r['embedder']}, weight {r['weight']}, cross-encoder {'on' if r['cross_encoder'] else 'off'}; "
                     f"the right document was among the 5 passages for {sum(bool(x['gold_retrieved']) for x in r['rows'])} of {n_a} questions." for r in runs], ""]

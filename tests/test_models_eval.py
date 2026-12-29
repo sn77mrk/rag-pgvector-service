@@ -80,4 +80,6 @@ def test_every_expected_fact_is_in_the_document_and_not_given_away_by_the_questi
 def test_scoring_of_answers():
     known, unknown = {"doc": "d", "facts": [r"\b8192\b"]}, {"doc": None, "facts": []}
     assert ev.correct(known, "8192 bytes [1].") and not ev.correct(known, "1024 bytes [1].") and not ev.correct(known, REFUSAL)
+    assert ev.correct(known, "If you do not specify a size, 8192 bytes are read [1].")
+    assert not ev.correct(unknown, "If you do not specify a port, 5000 is used [2].")
     assert ev.correct(unknown, REFUSAL) and ev.correct(unknown, "I do not know.") and not ev.correct(unknown, "Port 5000 [2].")

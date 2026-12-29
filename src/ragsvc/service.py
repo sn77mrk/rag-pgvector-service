@@ -16,8 +16,13 @@ from .observability import Metrics, timed
 from .parsing import parse
 from .rerank import CoverageReranker, Reranker
 
-_CITE = re.compile(r"\[(\d+)\]")
+_CITE = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")          # [2] and [1, 3]
+_REFUSAL = re.compile(r"\bI (cannot|could not|can't) (answer|find|finish)", re.I)
 _W = re.compile(r"[a-z0-9]{3,}")
+
+
+def cited(text: str) -> list[int]:
+    return [int(n) for group in _CITE.findall(text) for n in group.split(",")]
 
 
 def build_context(hits: list[Hit]) -> str:
@@ -26,15 +31,15 @@ def build_context(hits: list[Hit]) -> str:
 
 def check_grounding(answer: str, hits: list[Hit], min_overlap: float = 0.5) -> bool:
     """Cheap faithfulness proxy: every answer sentence cites at least one retrieved passage ([n] must exist) and
-    shares at least `min_overlap` of its content words with a cited passage. Refusals count as grounded."""
-    if answer.lower().startswith(("i cannot", "i could not")):
-        return True
-    answer = re.sub(r"([.!?])\s*((?:\[\d+\]\s*)+)", r" \2\1 ", answer.strip())          # "text. [1]" -> "text [1]."
+    shares at least `min_overlap` of its content words with a cited passage. A refusal needs no source."""
+    answer = re.sub(r"([.!?])\s*((?:\[[\d, ]+\]\s*)+)", r" \2\1 ", answer.strip())          # "text. [1]" -> "text [1]."
     sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", answer) if s.strip()]
     if not sentences:
         return False
     for s in sentences:
-        cites = [int(c) for c in _CITE.findall(s)]
+        if _REFUSAL.search(s):
+            continue
+        cites = cited(s)
         if not cites or any(c < 1 or c > len(hits) for c in cites):
             return False
         words = set(_W.findall(_CITE.sub("", s).lower()))
@@ -115,6 +120,6 @@ class RagService:
         grounded = check_grounding(text, used)
         if not grounded:
             self.metrics.ungrounded.inc()
-        cited = sorted({int(c) for c in _CITE.findall(text) if 1 <= int(c) <= len(used)})
-        return AnswerResponse(answer=text, citations=[Citation(n=n, chunk_id=used[n - 1].chunk_id, source=used[n - 1].source) for n in cited],
+        numbers = sorted({n for n in cited(text) if 1 <= n <= len(used)})
+        return AnswerResponse(answer=text, citations=[Citation(n=n, chunk_id=used[n - 1].chunk_id, source=used[n - 1].source) for n in numbers],
                               flagged_chunks=screened.flagged, grounded=grounded, steps=steps)
