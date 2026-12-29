@@ -14,6 +14,7 @@ weighted reciprocal rank fusion), a **reranker**, an LLM call with **tool callin
 | `embeddings.py` | `Embedder` protocol; deterministic `HashingEmbedder` (unigram + bigram feature hashing); `OpenAICompatEmbedder` (batching, retries, shape checks) for any OpenAI-compatible `/embeddings` endpoint |
 | `db.py` | schema with `vector(N)` + **HNSW** index, generated `tsvector` column + **GIN** index; idempotent ingest by content hash (created / updated / unchanged), cascade delete, vector / full-text / BM25 / hybrid search, refuses to start if the stored vector dimension differs from the embedder's |
 | `db.py`, BM25 | Okapi BM25 in one SQL query. Triggers keep document frequencies and lengths in two small tables, in the same transaction as the chunks; older databases are filled in at start |
+| `qdrant_index.py` | optional **Qdrant** backend for vector search (`RAG_VECTOR_BACKEND=qdrant`), kept in step with Postgres through a **transactional outbox**; search can be limited to chosen documents |
 | `rerank.py` | `Reranker` protocol; `CoverageReranker`: IDF-weighted query-term coverage + term proximity + first-stage rank (no model) |
 | `llm.py` | `OpenAICompatLLM` (chat completions, `tools`), a **tool-calling loop** (`search_documents`; unknown tools / malformed arguments become tool errors, step limit), deterministic `ExtractiveStubLLM` for offline tests |
 | `guard.py` | injection screening of retrieved chunks (OWASP LLM01-style patterns) and PII redaction (e-mail, IBAN, PESEL, phone) before text reaches the model or the caller |
@@ -22,7 +23,7 @@ weighted reciprocal rank fusion), a **reranker**, an LLM call with **tool callin
 | `app.py` | `POST /documents`, `DELETE /documents/{source}`, `POST /search`, `POST /answer[?agentic=true]`, `GET /health`, `GET /metrics`; size limit (413), unsupported type (415), validation (422) |
 | `evaluation.py` | the offline evaluation behind the table below |
 
-34 tests (pytest + pytest-asyncio) run against a **real Postgres with pgvector** (CI uses the `pgvector/pgvector:pg16` service container), `mypy --strict` is clean on `src/`.
+44 tests (pytest + pytest-asyncio) run against a **real Postgres with pgvector and a real Qdrant** (service containers in CI), `mypy --strict` is clean on `src/`.
 
 ## Results
 
@@ -46,6 +47,21 @@ A query is the first sentence of a docstring; the relevant document is the rest 
 * The SQL scores are tested against a plain-Python BM25 (equal to 1e-12), and the statistics against a full rebuild after concurrent inserts, replacements, deletes and updates.
 * Answer endpoint with the extractive stub (150 queries): 97.3% of answers pass the grounding check, 27.3% cite the gold source. The stub is not a language model; this measures the plumbing, not answer quality.
 
+## pgvector or Qdrant
+
+Same 30,000 vectors, same HNSW settings, exact search as the truth ([results/BACKENDS.md](results/BACKENDS.md)):
+
+| search | pgvector | pgvector, iterative scan | Qdrant |
+|---|---|---|---|
+| whole collection: recall@10 / p50 | 1.000 / 0.6 ms | | 1.000 / 1.5 ms |
+| only 10% of the data (filter): recall@10 / p50 | **0.875** / 0.7 ms | 0.978 / 1.1 ms | **1.000** / 1.6 ms |
+
+* **Without a filter pgvector is enough**, and one database is simpler to run than two.
+* **With a filter plain pgvector silently loses results**: it takes the nearest candidates first and drops those that do not match, so on average 8.8 of 10 came back. Iterative scan repairs most of it. Qdrant applies the filter while it walks the graph.
+* **Two databases can drift apart.** Ingest never writes to Qdrant. A trigger records each changed document in an outbox table in the same transaction, and a background task copies it. Tests cover a crash half way, a change during a sync, and parallel writers. Deleted text is never returned, even before the sync, because the text is always read from Postgres.
+
+The vectors are synthetic (clusters with noise) and the timings come from one small machine, one query at a time.
+
 ## Run
 
 ```bash
@@ -61,6 +77,7 @@ curl -X POST localhost:8000/answer -H 'content-type: application/json' -d '{"que
 ```
 
 Set `RAG_LLM_BASE_URL`, `RAG_LLM_MODEL`, `RAG_LLM_API_KEY` to use an OpenAI-compatible chat endpoint; without them the offline stub answers.
+`docker compose up -d qdrant` and `RAG_VECTOR_BACKEND=qdrant` move vector search to Qdrant (one collection per database).
 `RAG_LEXICAL=fts` switches back to the built-in ranking; `RAG_VECTOR_WEIGHT` overrides the fusion weight.
 
 ## Limitations (honest list)
