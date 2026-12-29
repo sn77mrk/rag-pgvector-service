@@ -46,7 +46,7 @@ async def test_llm_retries_overload_hides_thinking_and_sends_the_effort():
         return httpx.Response(codes.pop(0), json={"choices": [{"message": {"content": "<think>hm</think>\nFour [1]."}}]})
 
     llm = OpenAICompatLLM("http://x", "m", client=scripted(handler), reasoning_effort="none")
-    assert (await llm.chat([])).content == "Four [1]." and len(bodies) == 2 and bodies[0]["reasoning_effort"] == "none"
+    assert (await llm.chat([])).content == "Four [1]." and len(bodies) == 2 and bodies[0]["reasoning_effort"] == "none" and bodies[0]["max_tokens"] == 500
     codes[:] = [400, 200]
     with pytest.raises(LLMError):
         await llm.chat([])

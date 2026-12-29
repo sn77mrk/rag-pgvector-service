@@ -35,4 +35,5 @@ class Settings(BaseSettings):
     llm_api_key: str | None = None
     llm_reasoning_effort: str | None = None  # for example "none" to switch thinking off
     llm_timeout: float = Field(60, gt=0)
+    llm_max_tokens: int = Field(500, ge=1)   # a small model can repeat itself without end
     max_upload_bytes: int = 5_000_000

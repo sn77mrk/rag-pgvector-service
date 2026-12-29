@@ -45,13 +45,14 @@ class LLMError(RuntimeError):
 class OpenAICompatLLM:
     def __init__(self, base_url: str, model: str, api_key: str | None = None,
                  client: httpx.AsyncClient | None = None, temperature: float = 0.0, reasoning_effort: str | None = None,
-                 timeout: float = 60, retries: int = 3):
+                 timeout: float = 60, retries: int = 3, max_tokens: int = 500):
+        self.max_tokens = max_tokens
         self.model, self.temperature, self.effort, self.retries = model, temperature, reasoning_effort, retries
         self._client = client or httpx.AsyncClient(base_url=base_url, timeout=timeout)
         self._headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
 
     async def chat(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]] | None = None) -> LLMReply:
-        body: dict[str, Any] = {"model": self.model, "messages": messages, "temperature": self.temperature}
+        body: dict[str, Any] = {"model": self.model, "messages": messages, "temperature": self.temperature, "max_tokens": self.max_tokens}
         if tools:
             body["tools"] = tools
         if self.effort:

@@ -47,7 +47,8 @@ def make_embedder(cfg: Settings) -> Embedder:
 
 def make_llm(cfg: Settings) -> LLM:
     if cfg.llm_base_url:
-        return OpenAICompatLLM(cfg.llm_base_url, cfg.llm_model, cfg.llm_api_key, reasoning_effort=cfg.llm_reasoning_effort, timeout=cfg.llm_timeout)
+        return OpenAICompatLLM(cfg.llm_base_url, cfg.llm_model, cfg.llm_api_key, reasoning_effort=cfg.llm_reasoning_effort, timeout=cfg.llm_timeout,
+                               max_tokens=cfg.llm_max_tokens)
     return ExtractiveStubLLM()
 
 

@@ -23,3 +23,42 @@ The fusion weight was chosen for each embedding model on 400 other queries.
 | vectors | embeddinggemma | 0.709 (0.675–0.744) | +0.196 (+0.160 to +0.234) | 90% | 36 |
 
 Times include the embedding of the query on the same machine.
+
+## Answers
+
+48 questions with a known answer in one document, and 12 that the documents cannot answer (the right reply is to say so).
+"No documents" is the same model answering from memory. A refusal to a question with a known answer counts as wrong.
+
+| Model | | Right answer | Says it does not know, when it should | Cites the right document | Grounding check stops | Median s |
+|---|---|---|---|---|---|---|
+| ministral-3:3b | no documents | **10 / 48** (12%–34%) |  | |  | 3 |
+|  | with retrieval | **35 / 48** (59%–83%) | 12 / 12 | 28 / 48 | 1 of 1 wrong and 3 of 35 right answers | 9 |
+| qwen3.5:4b | no documents | **19 / 48** (27%–54%) |  | |  | 7 |
+|  | with retrieval | **43 / 48** (78%–95%) | 12 / 12 | 32 / 48 | 0 of 1 wrong and 6 of 43 right answers | 17 |
+
+* ministral-3:3b: Ollama 0.40.26 on a GitHub runner without a GPU, thinking off, 2026-12-29; embeddinggemma, weight 4.0, cross-encoder off; the right document was among the 5 passages for 42 of 48 questions.
+* qwen3.5:4b: Ollama 0.40.26 on a GitHub runner without a GPU, thinking off, 2026-12-29; embeddinggemma, weight 4.0, cross-encoder off; the right document was among the 5 passages for 42 of 48 questions.
+
+### Wrong with retrieval: ministral-3:3b
+
+- *I want repeatable random draws from an estimated density. Which argument gives me that?* (document not retrieved) → I cannot answer from the provided context.
+- *What do I get when Python cannot find out the real name of the CPU?* (document not retrieved) → I cannot answer from the provided context.
+- *What happens if I wake up all waiters of an asyncio condition without holding its lock?* (document not retrieved) → I cannot answer from the provided context.
+- *When I add a prefix to every line of a text, which lines are skipped by default?* → I cannot answer from the provided context.
+- *What can happen if I safely evaluate a very complex literal expression from a string?* → I cannot answer from the provided context.
+- *In which mode is a nameless temporary file opened unless I say otherwise?* → The nameless temporary file is opened in binary mode by default, unless explicitly specified otherwise as text mode [3].
+- *What range of compression levels does one-shot gzip compression accept?* → I cannot answer from the provided context.
+- *What do I get if I mark more queue tasks as finished than were ever put in?* → I cannot answer from the provided context.
+- *Does a type cast from the typing module check the value when the program runs?* → I cannot answer from the provided context.
+- *How do I make zip complain when the iterables have different lengths?* → I cannot answer from the provided context.
+- *How can I start an embedded interactive console without the goodbye message?* → I cannot answer from the provided context.
+- *How many bytes are read at once by default during a binary FTP download?* (document not retrieved) → I cannot answer from the provided context.
+- *Which error do I get for the geometric mean of a list that contains a negative number?* → I cannot answer from the provided context.
+
+### Wrong with retrieval: qwen3.5:4b
+
+- *I want repeatable random draws from an estimated density. Which argument gives me that?* (document not retrieved) → The `counts` parameter allows repeated elements to be specified one at a time, enabling repeatable random draws [2].
+- *What do I get when Python cannot find out the real name of the CPU?* (document not retrieved) → I cannot answer from the provided context.
+- *Which MIME type does the simple HTTP server fall back to for an unknown file extension?* → I cannot answer from the provided context.
+- *How many bytes are read at once by default during a binary FTP download?* (document not retrieved) → The provided context does not specify the default number of bytes read at once during a binary FTP download. I cannot answer from the provided context.
+- *What happens to an asyncio transport when the end-of-file callback of its protocol returns nothing?* → The provided context does not contain information about what happens when the end-of-file callback returns nothing. I cannot answer from the provided context.
