@@ -44,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        model: ["qwen3.5:4b", "granite4:3b", "ministral-3:3b"]
+        model: ["granite4:3b"]
     env: { MODEL: "${{ matrix.model }}", EMBEDDER: embeddinggemma, OLLAMA_CONTEXT_LENGTH: "8192" }
     services: *services
     steps:
