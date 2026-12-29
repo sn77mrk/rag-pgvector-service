@@ -1,8 +1,10 @@
 """Second-stage reranking of candidate chunks."""
 from __future__ import annotations
 
+import asyncio
 import math
 import re
+from collections.abc import Callable, Iterable
 from typing import Protocol, Sequence
 
 from .models import Hit
@@ -51,3 +53,23 @@ class CoverageReranker:
             scored.append((self.w[0] * cover + self.w[1] * prox + self.w[2] * first, rank, h))
         scored.sort(key=lambda x: (-x[0], x[1]))
         return [h.model_copy(update={"score": s}) for s, _, h in scored[:top_k]]
+
+
+class CrossEncoderReranker:
+    """A small transformer that reads the question and one passage together and scores the pair (ONNX, runs on a CPU).
+    Needs `pip install fastembed`; the model is downloaded at the first start. `score` can be replaced in tests."""
+
+    def __init__(self, model: str = "Xenova/ms-marco-MiniLM-L-6-v2", score: Callable[[str, list[str]], Iterable[float]] | None = None):
+        if score is None:
+            from fastembed.rerank.cross_encoder import TextCrossEncoder
+
+            score = TextCrossEncoder(model).rerank
+        self._score = score
+
+    async def rerank(self, query: str, hits: Sequence[Hit], top_k: int) -> list[Hit]:
+        if not hits:
+            return []
+        texts = [h.content for h in hits]
+        scores = await asyncio.to_thread(lambda: [float(s) for s in self._score(query, texts)])      # CPU work: not on the event loop
+        order = sorted(range(len(hits)), key=lambda i: (-scores[i], i))[:top_k]
+        return [hits[i].model_copy(update={"score": scores[i]}) for i in order]

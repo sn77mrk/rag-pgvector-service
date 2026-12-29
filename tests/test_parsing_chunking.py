@@ -103,3 +103,6 @@ def test_grounding_checker():
     assert not check_grounding("The socket timeout limits blocking calls [2].", hits)           # citation outside the context
     assert check_grounding("I cannot answer from the provided context.", hits)
     assert not check_grounding("", hits)
+    assert check_grounding("The socket timeout limits blocking calls [1, 1].", hits)             # several numbers in one bracket
+    assert not check_grounding("The socket timeout limits blocking calls [1, 2].", hits)
+    assert not check_grounding("The moon is made of cheese. I cannot answer the rest.", hits)   # a refusal does not cover a claim

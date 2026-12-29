@@ -1,0 +1,60 @@
+{"question": "Which function should I use for shell-style file name matching if I do not want the case to be normalised?", "doc": "fnmatch.fnmatch", "facts": ["fnmatchcase"]}
+{"question": "What goes wrong if I give a bounded semaphore back more often than I took it?", "doc": "threading.BoundedSemaphore.release", "facts": ["ValueError"]}
+{"question": "I want repeatable random draws from an estimated density. Which argument gives me that?", "doc": "statistics.kde_random", "facts": ["seed"]}
+{"question": "What do I get when Python cannot find out the real name of the CPU?", "doc": "platform.processor", "facts": ["empty string"]}
+{"question": "I unpack one member of a tar archive and the owner and mode should not be applied. Which argument do I turn off?", "doc": "tarfile.TarFile.extract", "facts": ["set_attrs"]}
+{"question": "Which error do I see when the source code of an object is not available to inspect?", "doc": "inspect.findsource", "facts": ["OSError"]}
+{"question": "What happens if I wake up all waiters of an asyncio condition without holding its lock?", "doc": "asyncio.locks.Condition.notify_all", "facts": ["RuntimeError"]}
+{"question": "When I add a prefix to every line of a text, which lines are skipped by default?", "doc": "textwrap.indent", "facts": ["whitespace|empty|blank"]}
+{"question": "Which debug level of the FTP client also shows the raw lines that were sent and read?", "doc": "ftplib.FTP.set_debuglevel", "facts": ["\\b2\\b"]}
+{"question": "How many spaces per level are used by default when I pretty-print an XML tree in place?", "doc": "xml.etree.ElementTree.indent", "facts": ["\\btwo\\b|\\b2\\b"]}
+{"question": "Which MIME type does the simple HTTP server fall back to for an unknown file extension?", "doc": "http.server.SimpleHTTPRequestHandler.guess_type", "facts": ["application/octet-stream"]}
+{"question": "What can happen if I safely evaluate a very complex literal expression from a string?", "doc": "ast.literal_eval", "facts": ["crash|overflow"]}
+{"question": "Where does the traceback of timed code go if I do not name a file?", "doc": "timeit.Timer.print_exc", "facts": ["stderr|standard error"]}
+{"question": "What does the SMTP client do with lines that start with a period when it sends a message body?", "doc": "smtplib.SMTP.data", "facts": ["quote|escap"]}
+{"question": "In which mode is a nameless temporary file opened unless I say otherwise?", "doc": "tempfile.TemporaryFile", "facts": ["w\\+b"]}
+{"question": "Which two characters replace plus and slash in the URL-safe base64 alphabet?", "doc": "base64.urlsafe_b64decode", "facts": ["['\\\"`(]-|hyphen|minus|dash", "_|underscore"]}
+{"question": "What range of compression levels does one-shot gzip compression accept?", "doc": "gzip.compress", "facts": ["\\b0\\b", "9|nine"]}
+{"question": "What do I get if I mark more queue tasks as finished than were ever put in?", "doc": "queue.Queue.task_done", "facts": ["ValueError"]}
+{"question": "Does a type cast from the typing module check the value when the program runs?", "doc": "typing.cast", "facts": ["\\bno\\b|not|n't"]}
+{"question": "I compare one text with many others with a sequence matcher. Which of the two sequences should stay fixed, because its details are cached?", "doc": "difflib.SequenceMatcher.set_seq2", "facts": ["second|seq_?2"]}
+{"question": "Which thread gets an asyncio event loop automatically under the default policy?", "doc": "asyncio.events.BaseDefaultEventLoopPolicy", "facts": ["main"]}
+{"question": "How long does a threading mock wait for a call if I never set a timeout?", "doc": "unittest.mock.ThreadingMock", "facts": ["indefin|undefin|forever|block"]}
+{"question": "Which argument stops recursive directory creation from failing when the target is already there?", "doc": "os.makedirs", "facts": ["exist_ok"]}
+{"question": "What two arguments does a signal handler receive?", "doc": "signal.signal", "facts": ["number", "frame"]}
+{"question": "How many days can one week contain in the data of a formatted year calendar?", "doc": "calendar.Calendar.yeardatescalendar", "facts": ["1\\s?(-|–|to)\\s?7|\\b7\\b|seven"]}
+{"question": "How do I make zip complain when the iterables have different lengths?", "doc": "builtins.zip", "facts": ["strict"]}
+{"question": "When several iterables are merged lazily into one ordered stream, what must already be true for each of them?", "doc": "heapq.merge", "facts": ["sorted"]}
+{"question": "What do I have to set so that a change of owner applies to the link itself and not to its target?", "doc": "shutil.chown", "facts": ["follow_symlinks"]}
+{"question": "What value does a decimal number have if I create it without arguments?", "doc": "decimal.Decimal", "facts": ["\\b0\\b|zero"]}
+{"question": "How many cut points do I need to split a normal distribution into percentiles?", "doc": "statistics.NormalDist.quantiles", "facts": ["\\b99\\b"]}
+{"question": "How can I start an embedded interactive console without the goodbye message?", "doc": "code.InteractiveConsole.interact", "facts": ["empty string|exitmsg"]}
+{"question": "How many bytes are read at once by default during a binary FTP download?", "doc": "ftplib.FTP.retrbinary", "facts": ["8192"]}
+{"question": "How do I protect an awaitable from being cancelled when the time limit runs out?", "doc": "asyncio.tasks.wait_for", "facts": ["shield"]}
+{"question": "How do I read config options without expanding the percent placeholders?", "doc": "configparser.RawConfigParser.items", "facts": ["raw"]}
+{"question": "What is returned when a spawned process is killed by a signal and I waited for it?", "doc": "os.spawnv", "facts": ["negative|-\\s?SIG|minus"]}
+{"question": "Which value does a fraction have if I create it without a numerator and a denominator?", "doc": "fractions.Fraction", "facts": ["\\b0\\b|zero"]}
+{"question": "After a queue is shut down, how do I make pending gets fail at once instead of waiting until it is empty?", "doc": "queue.Queue.shutdown", "facts": ["immediate"]}
+{"question": "Which MIME main type do I get by default when I iterate over the parts of an e-mail by type?", "doc": "email.iterators.typed_subpart_iterator", "facts": ["text"]}
+{"question": "How do I check awaited calls of an async mock when their order does not matter?", "doc": "unittest.mock.AsyncMockMixin.assert_has_awaits", "facts": ["any_order"]}
+{"question": "Which error do I get for the geometric mean of a list that contains a negative number?", "doc": "statistics.geometric_mean", "facts": ["StatisticsError"]}
+{"question": "Which modification time is stored in one-shot gzip data if I do not pass one?", "doc": "gzip.compress", "facts": ["current"]}
+{"question": "What replaces the file name when a config is read from an object that has no name?", "doc": "configparser.RawConfigParser.read_file", "facts": ["\\?\\?\\?"]}
+{"question": "How do I skip a member from inside an extraction filter for tar archives?", "doc": "tarfile.TarFile.extract", "facts": ["None"]}
+{"question": "What does counting with enumerate start from if I say nothing?", "doc": "builtins.enumerate", "facts": ["\\bzero\\b|\\b0\\b"]}
+{"question": "What does iterating over a slice of an iterator use as step when none is given?", "doc": "itertools.islice", "facts": ["\\bone\\b|\\b1\\b"]}
+{"question": "Which file in a dist-info folder lists the installed files of a package?", "doc": "importlib.metadata.Distribution.files", "facts": ["RECORD"]}
+{"question": "What happens to an asyncio transport when the end-of-file callback of its protocol returns nothing?", "doc": "asyncio.protocols.Protocol.eof_received", "facts": ["clos"]}
+{"question": "What does a tuple constructor return when the argument is already a tuple?", "doc": "builtins.tuple", "facts": ["same|itself"]}
+{"question": "Which port does the Flask development server use by default?", "doc": null, "facts": []}
+{"question": "What is the default batch size when I train a Keras model?", "doc": null, "facts": []}
+{"question": "Which port does PostgreSQL listen on by default?", "doc": null, "facts": []}
+{"question": "How do I read a Parquet file with pandas?", "doc": null, "facts": []}
+{"question": "Which decorator marks a pytest fixture?", "doc": null, "facts": []}
+{"question": "What is the default page size of a Django REST framework list view?", "doc": null, "facts": []}
+{"question": "How many columns can an Excel worksheet have?", "doc": null, "facts": []}
+{"question": "Which command creates a new Alembic migration?", "doc": null, "facts": []}
+{"question": "What is the default isolation level in PostgreSQL?", "doc": null, "facts": []}
+{"question": "How do I broadcast a tensor to all GPUs in PyTorch?", "doc": null, "facts": []}
+{"question": "Which HTTP library adds connection pooling with a Session object?", "doc": null, "facts": []}
+{"question": "What is the maximum size of an AWS Lambda deployment package?", "doc": null, "facts": []}

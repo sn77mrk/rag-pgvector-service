@@ -232,3 +232,16 @@ async def test_corpus_statistics_follow_every_write(settings):
 
 def test_zero_weight_ranking_only_fills_gaps():
     assert [i for i, _ in rrf([[9, 8], [1, 2]], weights=[0.0, 1.0])] == [1, 2, 8, 9]
+
+
+async def test_demo_page_is_served(client):
+    r = await client.get("/")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/html") and "Ask the documents" in r.text
+    assert "innerHTML" not in r.text                            # document text must never become markup
+
+
+async def test_nul_characters_do_not_break_the_upload(client):
+    r = await client.post("/documents", files={"file": ("nul.md", b"# Padding\n\nThe input is padded with '\x00' before encoding.")})
+    assert r.status_code == 201
+    hits = (await client.post("/search", json={"query": "padded input"})).json()["hits"]
+    assert hits[0]["content"] == "The input is padded with '' before encoding."

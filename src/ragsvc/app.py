@@ -5,8 +5,10 @@ import asyncio
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, suppress
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, HTTPException, Request, Response, UploadFile
+from fastapi.responses import HTMLResponse
 from qdrant_client import AsyncQdrantClient
 
 from .config import Settings
@@ -17,10 +19,12 @@ from .models import AnswerResponse, IngestResult, SearchRequest, SearchResponse
 from .observability import Metrics
 from .parsing import UnsupportedFormat
 from .qdrant_index import QdrantIndex
+from .rerank import CrossEncoderReranker
 from .service import RagService
 
 
 log = logging.getLogger("ragsvc")
+PAGE = (Path(__file__).parent / "page.html").read_text(encoding="utf-8")
 
 
 async def keep_in_sync(index: QdrantIndex, pause: float) -> None:
@@ -34,13 +38,27 @@ async def keep_in_sync(index: QdrantIndex, pause: float) -> None:
         await asyncio.sleep(pause)
 
 
+def make_embedder(cfg: Settings) -> Embedder:
+    if cfg.embed_base_url:
+        return OpenAICompatEmbedder(cfg.embed_base_url, cfg.embed_model, cfg.embed_api_key, cfg.embed_dim,
+                                    query_prefix=cfg.embed_query_prefix, document_prefix=cfg.embed_document_prefix)
+    return HashingEmbedder(cfg.embed_dim)
+
+
+def make_llm(cfg: Settings) -> LLM:
+    if cfg.llm_base_url:
+        return OpenAICompatLLM(cfg.llm_base_url, cfg.llm_model, cfg.llm_api_key, reasoning_effort=cfg.llm_reasoning_effort, timeout=cfg.llm_timeout,
+                               max_tokens=cfg.llm_max_tokens)
+    return ExtractiveStubLLM()
+
+
 def create_app(settings: Settings | None = None, embedder: Embedder | None = None, llm: LLM | None = None) -> FastAPI:
     cfg = settings or Settings()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        emb = embedder or HashingEmbedder(cfg.embed_dim)
-        model: LLM = llm or (OpenAICompatLLM(cfg.llm_base_url, cfg.llm_model, cfg.llm_api_key) if cfg.llm_base_url else ExtractiveStubLLM())
+        emb, model = embedder or make_embedder(cfg), llm or make_llm(cfg)
+        reranker = CrossEncoderReranker(cfg.cross_encoder_model) if cfg.reranker == "cross-encoder" else None
         store = await Store.open(cfg.dsn, emb.dim)
         index: QdrantIndex | None = None
         task: asyncio.Task[None] | None = None
@@ -48,7 +66,7 @@ def create_app(settings: Settings | None = None, embedder: Embedder | None = Non
             index = QdrantIndex(store, AsyncQdrantClient(url=cfg.qdrant_url, api_key=cfg.qdrant_api_key))
             await index.setup()
             task = asyncio.create_task(keep_in_sync(index, cfg.qdrant_sync_seconds))
-        app.state.service = RagService(store, emb, model, cfg, Metrics(), vector_search=index.search if index else None)
+        app.state.service = RagService(store, emb, model, cfg, Metrics(), reranker, vector_search=index.search if index else None)
         try:
             yield
         finally:
@@ -63,6 +81,10 @@ def create_app(settings: Settings | None = None, embedder: Embedder | None = Non
 
     def svc(request: Request) -> RagService:
         return request.app.state.service  # type: ignore[no-any-return]
+
+    @app.get("/", response_class=HTMLResponse, include_in_schema=False)
+    async def page() -> str:
+        return PAGE
 
     @app.get("/health")
     async def health(s: RagService = Depends(svc)) -> dict[str, object]:

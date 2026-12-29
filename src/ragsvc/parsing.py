@@ -111,7 +111,7 @@ def parse_pdf(data: bytes) -> list[Section]:
 
     try:
         reader = PdfReader(io.BytesIO(data))
-        pages = [(i + 1, (pg.extract_text() or "").strip()) for i, pg in enumerate(reader.pages)]
+        pages = [(i + 1, (pg.extract_text() or "").replace("\0", "").strip()) for i, pg in enumerate(reader.pages)]
     except (PyPdfError, ValueError) as e:
         raise UnsupportedFormat(f"unreadable PDF: {e}") from e
     return [Section(t, None, n) for n, t in pages if t]
@@ -122,7 +122,7 @@ def parse(filename: str, data: bytes) -> list[Section]:
     if name.endswith(".pdf"):
         return parse_pdf(data)
     try:
-        text = data.decode("utf-8")
+        text = data.decode("utf-8").replace("\0", "")       # Postgres text cannot hold NUL characters
     except UnicodeDecodeError as e:
         raise UnsupportedFormat("text files must be UTF-8") from e
     if name.endswith((".md", ".markdown", ".txt")):

@@ -1,6 +1,5 @@
-"""Embedders. No pretrained model is bundled (the build environment has no access to model hubs):
-`HashingEmbedder` is a deterministic feature-hashing baseline; `OpenAICompatEmbedder` calls any
-OpenAI-compatible /embeddings endpoint (tested here against a mock transport only)."""
+"""Embedders. `HashingEmbedder` is a deterministic feature-hashing baseline that needs no model; `OpenAICompatEmbedder`
+calls any OpenAI-compatible /embeddings endpoint (Ollama, vLLM, a hosted API)."""
 from __future__ import annotations
 
 import asyncio
@@ -18,7 +17,9 @@ class Embedder(Protocol):
     dim: int
     fusion_weight: float      # weight of the vector ranking in hybrid search (1 = equal to the keyword ranking)
 
-    async def embed(self, texts: Sequence[str]) -> list[list[float]]: ...
+    async def embed(self, texts: Sequence[str]) -> list[list[float]]: ...      # passages
+
+    async def embed_query(self, text: str) -> list[float]: ...
 
 
 def _h(s: str) -> int:
@@ -54,18 +55,23 @@ class HashingEmbedder:
     async def embed(self, texts: Sequence[str]) -> list[list[float]]:
         return [self._vec(t) for t in texts]
 
+    async def embed_query(self, text: str) -> list[float]:
+        return self._vec(text)
+
 
 class EmbeddingError(RuntimeError):
     pass
 
 
 class OpenAICompatEmbedder:
-    fusion_weight = 1.0
+    fusion_weight = 4.0       # chosen on development queries for four embedding models, see results/MODELS.md
 
     def __init__(self, base_url: str, model: str, api_key: str | None, dim: int,
-                 client: httpx.AsyncClient | None = None, batch: int = 64, retries: int = 3):
+                 client: httpx.AsyncClient | None = None, batch: int = 64, retries: int = 3,
+                 query_prefix: str = "", document_prefix: str = "", timeout: float = 30):
+        self.query_prefix, self.document_prefix = query_prefix, document_prefix
         self.dim, self.model, self.batch, self.retries = dim, model, batch, retries
-        self._client = client or httpx.AsyncClient(base_url=base_url, timeout=30)
+        self._client = client or httpx.AsyncClient(base_url=base_url, timeout=timeout)
         self._headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
 
     async def _post(self, inputs: list[str]) -> list[list[float]]:
@@ -86,5 +92,8 @@ class OpenAICompatEmbedder:
     async def embed(self, texts: Sequence[str]) -> list[list[float]]:
         out: list[list[float]] = []
         for i in range(0, len(texts), self.batch):
-            out.extend(await self._post(list(texts[i : i + self.batch])))
+            out.extend(await self._post([self.document_prefix + t for t in texts[i : i + self.batch]]))
         return out
+
+    async def embed_query(self, text: str) -> list[float]:
+        return (await self._post([self.query_prefix + text]))[0]

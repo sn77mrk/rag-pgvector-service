@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ragsvc</title>
+<style>
+  :root { color-scheme: light dark; --line: color-mix(in srgb, currentColor 20%, transparent); --soft: color-mix(in srgb, currentColor 65%, transparent) }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 2.5rem auto; padding: 0 1rem }
+  form { display: flex; gap: .5rem } input { flex: 1; min-width: 0 }
+  input, button { font: inherit; padding: .55rem .8rem; border: 1px solid var(--line); border-radius: .5rem }
+  #answer { font-size: 1.15rem; margin: 1.5rem 0 .25rem } .soft { color: var(--soft); font-size: .9rem }
+  li { margin: .9rem 0; padding: .1rem .5rem; border-left: 3px solid transparent } li.cited { border-color: #2a78d6 }
+  li p { margin: .2rem 0; overflow-wrap: anywhere }
+</style>
+<h1>Ask the documents</h1>
+<p class="soft" id="stats"></p>
+<form><input id="q" aria-label="Question" placeholder="Which error do I get when I release a bounded semaphore too often?" required maxlength="500"><button>Ask</button></form>
+<p id="answer" aria-live="polite"></p><p class="soft" id="checks"></p><ol id="hits"></ol>
+<p class="soft"><a href="docs">API documentation</a> · <a href="metrics">metrics</a></p>
+<script>
+const $ = id => document.getElementById(id);
+const post = async (path, body) => {
+  const r = await fetch(path, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error(`the server answered ${r.status}`);
+  return r.json();
+};
+fetch("health").then(r => r.json()).then(h => $("stats").textContent = `${h.documents} documents, ${h.chunks} passages`);
+document.querySelector("form").onsubmit = async e => {
+  e.preventDefault();
+  const query = $("q").value.trim();
+  $("answer").textContent = "…"; $("checks").textContent = ""; $("hits").replaceChildren();
+  try {
+    const [found, a] = await Promise.all([post("search", {query}), post("answer", {query})]);
+    const cited = new Set(a.citations.map(c => c.chunk_id));
+    $("answer").textContent = a.answer;
+    $("checks").textContent = (a.grounded ? "Every sentence is supported by a cited passage" : "Not confirmed by the cited passages") +
+      (a.flagged_chunks.length ? ` · ${a.flagged_chunks.length} suspicious passage(s) kept away from the model` : "") + ` · search ${found.latency_ms.toFixed(0)} ms`;
+    for (const h of found.hits) {                       // document text goes in as text, never as markup
+      const li = document.createElement("li"), p = document.createElement("p"), b = document.createElement("b");
+      li.className = cited.has(h.chunk_id) ? "cited" : ""; b.textContent = h.source; p.textContent = h.content;
+      li.append(b, p); $("hits").append(li);
+    }
+  } catch (err) { $("answer").textContent = `That did not work: ${err.message}.`; }
+};
+</script>
+</html>
