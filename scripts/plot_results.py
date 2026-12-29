@@ -23,7 +23,7 @@ for i, (_, r) in enumerate(rows):
     ax.text(r["ndcg_ci"][1] + 0.01, i, f"{r['ndcg@10']:.2f}", va="center", color="#0b0b0b", fontsize=9)
 ax.set_xlim(0, 0.85)
 ax.set_xlabel("NDCG@10, 400 queries, 95% interval")
-ax.set_title("BM25 doubles keyword search (+0.27); a learned embedding model adds another 0.20", loc="left", fontsize=10.5)
+ax.set_title("BM25 doubles keyword search, a learned model adds 0.20 more", loc="left", fontsize=10.5)
 ax.spines[["top", "right", "left"]].set_visible(False)
 ax.tick_params(axis="y", length=0)
 fig.tight_layout()
