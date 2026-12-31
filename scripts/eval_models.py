@@ -150,6 +150,20 @@ def correct(q: dict[str, Any], answer: str) -> bool:
     return refused if q["doc"] is None else not refused and all(re.search(p, answer, re.I) for p in q["facts"])
 
 
+# Answers that the rule above gets wrong, found by reading every answer next to its document.
+LABELS = {(r["model"], r["source"], r["question"]): r for r in map(json.loads, (ROOT / "data" / "answer_labels.jsonl").read_text().splitlines())}
+
+
+def verdict(model: str, source: str, q: dict[str, Any], answer: str) -> str:
+    """right, wrong, mixed or refused. A corrected label counts only for the answer it was written for."""
+    fix = LABELS.get((model, source, q["question"]))
+    if fix and answer.startswith(fix["answer_starts"]):
+        return str(fix["label"])
+    if REFUSED.search(answer):
+        return "refused"
+    return "right" if correct(q, answer) else "wrong"
+
+
 def wilson(ok: int, n: int, z: float = 1.96) -> str:
     p, d = ok / n, 1 + z * z / n
     mid, half = (p + z * z / (2 * n)) / d, z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
@@ -183,16 +197,17 @@ def report() -> str:
     if runs:
         n_a = sum(1 for q in QUESTIONS if q["doc"])
         L += ["## Answers", "", f"{n_a} questions with a known answer in one document, and {len(QUESTIONS) - n_a} that the documents cannot answer (the right reply is to say so).",
-              "\"No documents\" is the same model answering from memory. A refusal to a question with a known answer counts as wrong.", "",
+              "\"No documents\" is the same model answering from memory. A refusal to a question with a known answer counts as wrong, and so does a partly right answer.",
+              "Answers are scored by a rule (the expected facts have to appear). Every answer was then read next to its document, and the labels that the rule got wrong are corrected in data/answer_labels.jsonl, with the reason.", "",
               "| Model | | Right answer | Says it does not know, when it should | Cites the right document | Grounding check stops | Median s |", "|---|---|---|---|---|---|---|"]
         for r in runs:
             by = {x["question"]: x for x in r["rows"]}
             for i, (key, label) in enumerate((("alone", "no documents"), ("rag", "with retrieval"))):
-                known = [correct(q, by[q["question"]][key]) for q in QUESTIONS if q["doc"]]
+                known = [verdict(r["model"], key, q, by[q["question"]][key]) == "right" for q in QUESTIONS if q["doc"]]
                 unknown = [correct(q, by[q["question"]][key]) for q in QUESTIONS if not q["doc"]]
                 cited = sum(bool(x["gold_cited"]) for x in r["rows"])
-                said = [(correct(q, by[q["question"]]["rag"]), by[q["question"]]["grounded"]) for q in QUESTIONS if not REFUSED.search(by[q["question"]]["rag"])]
-                wrong, right = [g for ok, g in said if not ok], [g for ok, g in said if ok]
+                said = [(verdict(r["model"], "rag", q, by[q["question"]]["rag"]), by[q["question"]]["grounded"]) for q in QUESTIONS if q["doc"]]
+                wrong, right = [g for v, g in said if v in ("wrong", "mixed")], [g for v, g in said if v == "right"]
                 extra = (f"{sum(unknown)} / {len(unknown)} | {cited} / {n_a} | {wrong.count(False)} of {len(wrong)} wrong and {right.count(False)} of {len(right)} right answers"
                          if key == "rag" else " | | ")
                 L.append(f"| {r['model'] if i == 0 else ''} | {label} | {wilson(sum(known), len(known))} | {extra} | "
@@ -204,7 +219,7 @@ def report() -> str:
             by = {x["question"]: x for x in r["rows"]}
             for q in QUESTIONS:
                 x = by[q["question"]]
-                if not correct(q, x["rag"]):
+                if not (correct(q, x["rag"]) if q["doc"] is None else verdict(r["model"], "rag", q, x["rag"]) == "right"):
                     why = "" if q["doc"] is None or x["gold_retrieved"] else " (document not retrieved)"
                     L.append(f"- *{q['question']}*{why} → {' '.join(x['rag'].split())[:200]}")
             L.append("")

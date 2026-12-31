@@ -1,0 +1,4 @@
+# langchain-community: ragas 0.4.3 imports a module that 0.4 removed
+ragas==0.4.3
+deepeval==4.3.6
+langchain-community<0.4

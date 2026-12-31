@@ -27,14 +27,15 @@ Times include the embedding of the query on the same machine.
 ## Answers
 
 48 questions with a known answer in one document, and 12 that the documents cannot answer (the right reply is to say so).
-"No documents" is the same model answering from memory. A refusal to a question with a known answer counts as wrong.
+"No documents" is the same model answering from memory. A refusal to a question with a known answer counts as wrong, and so does a partly right answer.
+Answers are scored by a rule (the expected facts have to appear). Every answer was then read next to its document, and the labels that the rule got wrong are corrected in data/answer_labels.jsonl, with the reason.
 
 | Model | | Right answer | Says it does not know, when it should | Cites the right document | Grounding check stops | Median s |
 |---|---|---|---|---|---|---|
-| ministral-3:3b | no documents | **10 / 48** (12%–34%) |  | |  | 3 |
-|  | with retrieval | **35 / 48** (59%–83%) | 12 / 12 | 28 / 48 | 1 of 1 wrong and 3 of 35 right answers | 9 |
-| qwen3.5:4b | no documents | **19 / 48** (27%–54%) |  | |  | 7 |
-|  | with retrieval | **43 / 48** (78%–95%) | 12 / 12 | 32 / 48 | 0 of 1 wrong and 6 of 43 right answers | 17 |
+| ministral-3:3b | no documents | **6 / 48** (6%–25%) |  | |  | 3 |
+|  | with retrieval | **33 / 48** (55%–80%) | 12 / 12 | 28 / 48 | 1 of 3 wrong and 3 of 33 right answers | 9 |
+| qwen3.5:4b | no documents | **10 / 48** (12%–34%) |  | |  | 7 |
+|  | with retrieval | **42 / 48** (75%–94%) | 12 / 12 | 32 / 48 | 0 of 1 wrong and 5 of 42 right answers | 17 |
 
 * ministral-3:3b: Ollama 0.40.26 on a GitHub runner without a GPU, thinking off, 2026-12-29; embeddinggemma, weight 4.0, cross-encoder off; the right document was among the 5 passages for 42 of 48 questions.
 * qwen3.5:4b: Ollama 0.40.26 on a GitHub runner without a GPU, thinking off, 2026-12-29; embeddinggemma, weight 4.0, cross-encoder off; the right document was among the 5 passages for 42 of 48 questions.
@@ -53,6 +54,8 @@ Times include the embedding of the query on the same machine.
 - *How do I make zip complain when the iterables have different lengths?* → I cannot answer from the provided context.
 - *How can I start an embedded interactive console without the goodbye message?* → I cannot answer from the provided context.
 - *How many bytes are read at once by default during a binary FTP download?* (document not retrieved) → I cannot answer from the provided context.
+- *After a queue is shut down, how do I make pending gets fail at once instead of waiting until it is empty?* → Set `'immediate'` to **True** when calling `get()` to make pending gets fail immediately upon shutdown [2].
+- *Which MIME main type do I get by default when I iterate over the parts of an e-mail by type?* → text/plain [2].
 - *Which error do I get for the geometric mean of a list that contains a negative number?* → I cannot answer from the provided context.
 
 ### Wrong with retrieval: qwen3.5:4b
@@ -61,4 +64,5 @@ Times include the embedding of the query on the same machine.
 - *What do I get when Python cannot find out the real name of the CPU?* (document not retrieved) → I cannot answer from the provided context.
 - *Which MIME type does the simple HTTP server fall back to for an unknown file extension?* → I cannot answer from the provided context.
 - *How many bytes are read at once by default during a binary FTP download?* (document not retrieved) → The provided context does not specify the default number of bytes read at once during a binary FTP download. I cannot answer from the provided context.
+- *After a queue is shut down, how do I make pending gets fail at once instead of waiting until it is empty?* → The provided context does not explain how to make pending `gets` fail immediately after a queue is shut down; it only states that `gets` will raise `QueueShutDown` if the queue has been shut down and 
 - *What happens to an asyncio transport when the end-of-file callback of its protocol returns nothing?* → The provided context does not contain information about what happens when the end-of-file callback returns nothing. I cannot answer from the provided context.
