@@ -26,9 +26,9 @@ docker compose up -d --build --wait && python3 scripts/load_demo.py     # then o
 | `observability.py` | OpenTelemetry span and Prometheus histogram per stage (`parse`, `chunk`, `embed`, `store`, `retrieve`, `rerank`, `llm`), counters for requests, flagged chunks and ungrounded answers |
 | `app.py` | `POST /documents`, `DELETE /documents/{source}`, `POST /search`, `POST /answer[?agentic=true]`, `GET /health`, `GET /metrics`; size limit (413), unsupported type (415), validation (422) |
 | `page.html` | a one-page interface: question, answer, sources, result of the checks |
-| `evaluation.py`, `scripts/eval_models.py` | the evaluation behind the tables below |
+| `evaluation.py`, `scripts/eval_models.py`, `scripts/eval_judges.py` | the evaluation behind the tables below |
 
-52 tests (pytest + pytest-asyncio) run against a **real Postgres with pgvector and a real Qdrant** (service containers in CI), `mypy --strict` is clean on `src/`. CI also builds the application image, loads 1,229 documents and asks a question.
+60 tests (pytest + pytest-asyncio) run against a **real Postgres with pgvector and a real Qdrant** (service containers in CI), `mypy --strict` is clean on `src/`. CI also builds the application image, loads 1,229 documents and asks a question.
 
 ## Does it find the right document?
 
@@ -59,13 +59,34 @@ The last column uses 48 questions written for this project in other words than t
 
 | model | right from memory | right with retrieval | says "I cannot answer" when it should | cites the expected document |
 |---|---|---|---|---|
-| qwen3.5:4b | 19 / 48 | **43 / 48** (78%–95%) | 12 / 12 | 32 / 48 |
-| ministral-3:3b | 10 / 48 | **35 / 48** (59%–83%) | 12 / 12 | 28 / 48 |
+| qwen3.5:4b | 10 / 48 | **42 / 48** (75%–94%) | 12 / 12 | 32 / 48 |
+| ministral-3:3b | 6 / 48 | **33 / 48** (55%–80%) | 12 / 12 | 28 / 48 |
 
-* **Retrieval more than doubles the right answers of both models.** Of the five misses of qwen3.5:4b, three are documents that the search did not put among the five passages.
-* **The smaller model fails by refusing**, not by inventing: 12 of its 13 misses are "I cannot answer". That is the safer mistake.
-* **The grounding check is too strict.** It compares words, so it also rejected 6 of the 43 right answers of qwen3.5:4b that used other words than the source. There were too few wrong answers to say how many it catches.
+* **Retrieval gives four to five times as many right answers.** Of the six misses of qwen3.5:4b, three are documents that the search did not put among the five passages.
+* **The smaller model fails by refusing**, not by inventing: 12 of its 15 misses are "I cannot answer", and the other three are partly right. That is the safer mistake.
+* **The grounding check is too strict.** It compares words, so it also rejected 5 of the 42 right answers of qwen3.5:4b that used other words than the source. There were too few wrong answers to say how many it catches.
+* **The first version of this table was wrong.** A rule scored the answers: the expected facts have to appear in the text. It counted 19 answers from memory as right for qwen3.5:4b, for example one that mentioned `raw` only in "raw file content".
+  An AI assistant then read every answer next to its document. 24 labels changed, each with a reason in [data/answer_labels.jsonl](data/answer_labels.jsonl).
 * Every answer is stored in [results/models](results/models), every miss is listed in [results/MODELS.md](results/MODELS.md). granite4:3b was started too, but did not finish in the time I gave it and is not reported.
+
+## Can a ready-made metric find the wrong answers?
+
+The labels make it possible to test the metrics themselves. 140 stored answers (91 right, 49 wrong) were scored by **Ragas**, **DeepEval** and one plain question
+("is this answer right according to the document?"). Each saw the document that holds the answer. Two small judge models, same client, same settings ([all results](results/JUDGES.md)):
+
+| metric, judge qwen3.5:4b | AUC, answers from memory (95% CI) | wrong answers caught | right answers stopped | median s |
+|---|---|---|---|---|
+| **one plain question** | **0.89** (0.76–0.98) | **47 / 49** | 4 / 91 | 10 |
+| DeepEval `GEval`, own criteria | 0.83 (0.75–0.91) | 30 / 49 | 1 / 91 | 12 |
+| DeepEval `FaithfulnessMetric` | 0.79 (0.64–0.90) | 28 / 49 | 6 / 91 | 71 |
+| Ragas `Faithfulness` | 0.77 (0.61–0.90) | 42 / 49 | 23 / 91 | 71 |
+| share of words found in the document, no model | 0.60 (0.39–0.78) | 47 / 49 | 26 / 91 | 0 |
+
+AUC is the chance that a right answer scores higher than a wrong one; 0.5 is a coin flip. "Caught" and "stopped" mean a score below 0.5.
+
+* **Here one plain question beat both faithfulness metrics and was seven times faster.** In a paired comparison the lead holds over Ragas (+0.12, 95% CI 0.03 to 0.21) and only just over DeepEval (+0.10, 0.00 to 0.20). It does not hold over `GEval` (+0.06, −0.08 to 0.17).
+* **Faithfulness is another question than correctness.** DeepEval's metric only counts claims that contradict the document, so an answer about another tool passes. Ragas wants every claim to be in the document, so it stops right answers that are very short or add a detail.
+* **The result depends on the judge.** With gemma3:4b the same plain question caught only 15 of 49, and `GEval` was the best metric. A judge has to be tested on labelled answers before its scores are used.
 
 ## pgvector or Qdrant
 
@@ -98,7 +119,7 @@ PYTHONPATH=src python scripts/run_eval.py     # about 1 minute, writes results/
 ```
 
 `RAG_EMBED_BASE_URL` / `_MODEL` / `_DIM` and `RAG_LLM_BASE_URL` / `_MODEL` / `_API_KEY` connect any OpenAI-compatible endpoint; `docker-compose.models.yml` shows all settings.
-The model evaluation runs in [GitHub Actions](.github/workflows/eval-models.yml) on a free runner without a GPU.
+The model evaluation runs in GitHub Actions ([answers](.github/workflows/eval-models.yml), [metrics](.github/workflows/eval-judges.yml)) on a free runner without a GPU.
 `docker compose up -d qdrant` and `RAG_VECTOR_BACKEND=qdrant` move vector search to Qdrant (one collection per database).
 `RAG_LEXICAL=fts` switches back to the built-in ranking; `RAG_VECTOR_WEIGHT` overrides the fusion weight.
 
@@ -106,7 +127,9 @@ The model evaluation runs in [GitHub Actions](.github/workflows/eval-models.yml)
 
 * The benchmark is public Python documentation, which embedding and language models have probably seen in training. Private documents can give other numbers.
 * The questions, the expected facts and the scoring rules were written for this project; 60 questions give wide intervals. One run per model.
-* Only small open-weight models were measured, no hosted API.
+* The corrected labels come from an AI assistant that read the answers, not from independent human annotators. qwen3.5:4b as a judge also scored its own answers.
+* The metrics were tested on answers from memory, because retrieval left only one wrong answer. Errors of a working RAG system are rarer and harder to see.
+* Only small open-weight models were measured, no hosted API. A larger judge can change the order of the metrics.
 * Writers take turns: every insert or delete updates the one-row `corpus` table, which locks it until commit. Fine for ingest jobs, a bottleneck for many parallel writers.
 * The injection guard is a pattern list: it catches common phrasings, not adversarial ones. Redaction patterns are tuned for Polish / EU formats and will miss other PII. This is defence in depth, not a security guarantee.
 * The grounding check is lexical overlap, a proxy for faithfulness, not an entailment model.

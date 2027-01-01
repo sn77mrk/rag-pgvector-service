@@ -1,0 +1,50 @@
+# Scores the stored answers with Ragas, DeepEval and a plain question. The judge models run in Ollama on a free GitHub runner (no GPU).
+# Start it from the Actions tab, or push a branch named eval-judges/<x>. The results are committed to that branch.
+name: eval-judges
+on:
+  workflow_dispatch:
+  push:
+    branches: ["eval-judges/**"]
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        judge: ["qwen3.5:4b", "gemma3:4b"]
+        metric: ["plain-question", "ragas-faithfulness", "deepeval-faithfulness", "deepeval-geval"]
+    env: { JUDGE: "${{ matrix.judge }}", METRIC: "${{ matrix.metric }}", OLLAMA_CONTEXT_LENGTH: "8192", OLLAMA_NUM_PARALLEL: "1" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt -r requirements-judges.txt
+      - run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          curl -s http://localhost:11434/api/version || (nohup ollama serve > ollama.log 2>&1 &)
+          timeout 60 sh -c 'until curl -sf http://localhost:11434/api/version; do sleep 1; done'
+      - run: for i in 1 2 3; do ollama pull "$JUDGE" && break; sleep 10; done
+      - run: |
+          python scripts/eval_judges.py score --metric "$METRIC" --judge "$JUDGE" \
+            --note "Ragas 0.4.3, DeepEval 4.3.6, Ollama $(ollama --version | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | tail -1) on a GitHub runner without a GPU, thinking off, temperature 0, $(date -u +%F)"
+      - run: echo "ARTIFACT=judges-$(echo "$METRIC-$JUDGE" | tr ':/' '--')" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ env.ARTIFACT }}", path: results/judges/ }
+  collect:
+    needs: score
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with: { path: results/judges, merge-multiple: true }
+      - run: python scripts/eval_judges.py report | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results && git commit -m "Results of the judge evaluation" && git push

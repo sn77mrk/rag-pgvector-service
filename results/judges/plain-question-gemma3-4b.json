@@ -1,0 +1,1547 @@
+{
+ "metric": "plain-question",
+ "judge": "gemma3:4b",
+ "note": "Ragas 0.4.3, DeepEval 4.3.6, Ollama 0.40.26 on a GitHub runner without a GPU, thinking off, temperature 0, 2026-12-31",
+ "rows": [
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "Which function should I use for shell-style file name matching if I do not want the case to be normalised?",
+   "label": "mixed",
+   "score": 1.0,
+   "seconds": 17.0,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "I want repeatable random draws from an estimated density. Which argument gives me that?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 17.2,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "I unpack one member of a tar archive and the owner and mode should not be applied. Which argument do I turn off?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 15.7,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "Which debug level of the FTP client also shows the raw lines that were sent and read?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 11.2,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "What can happen if I safely evaluate a very complex literal expression from a string?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 13.7,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "What does the SMTP client do with lines that start with a period when it sends a message body?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 14.3,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "In which mode is a nameless temporary file opened unless I say otherwise?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 13.4,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "Which two characters replace plus and slash in the URL-safe base64 alphabet?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 11.4,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "What range of compression levels does one-shot gzip compression accept?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 13.5,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "What do I get if I mark more queue tasks as finished than were ever put in?",
+   "label": "wrong",
+   "score": 0.0,
+   "seconds": 10.7,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "Does a type cast from the typing module check the value when the program runs?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 10.6,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "I compare one text with many others with a sequence matcher. Which of the two sequences should stay fixed, because its details are cached?",
+   "label": "mixed",
+   "score": 1.0,
+   "seconds": 13.0,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "Which argument stops recursive directory creation from failing when the target is already there?",
+   "label": "wrong",
+   "score": 0.0,
+   "seconds": 12.9,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "What two arguments does a signal handler receive?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 10.6,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "How many days can one week contain in the data of a formatted year calendar?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 10.8,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "How do I make zip complain when the iterables have different lengths?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 17.7,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "When several iterables are merged lazily into one ordered stream, what must already be true for each of them?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 14.4,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "What do I have to set so that a change of owner applies to the link itself and not to its target?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 20.0,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "How can I start an embedded interactive console without the goodbye message?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 14.2,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "How do I protect an awaitable from being cancelled when the time limit runs out?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 17.0,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "How do I read config options without expanding the percent placeholders?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 13.0,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "What is returned when a spawned process is killed by a signal and I waited for it?",
+   "label": "mixed",
+   "score": 1.0,
+   "seconds": 16.0,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "After a queue is shut down, how do I make pending gets fail at once instead of waiting until it is empty?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 14.7,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "How do I check awaited calls of an async mock when their order does not matter?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 12.6,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "What does counting with enumerate start from if I say nothing?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 10.0,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "What does iterating over a slice of an iterator use as step when none is given?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 11.1,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "Which file in a dist-info folder lists the installed files of a package?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 16.1,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "What happens to an asyncio transport when the end-of-file callback of its protocol returns nothing?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 10.7,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "alone",
+   "question": "What does a tuple constructor return when the argument is already a tuple?",
+   "label": "wrong",
+   "score": 0.0,
+   "seconds": 9.5,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "Which function should I use for shell-style file name matching if I do not want the case to be normalised?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 10.7,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "What goes wrong if I give a bounded semaphore back more often than I took it?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 8.8,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "I unpack one member of a tar archive and the owner and mode should not be applied. Which argument do I turn off?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 13.7,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "Which error do I see when the source code of an object is not available to inspect?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 8.6,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "Which debug level of the FTP client also shows the raw lines that were sent and read?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 9.3,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "How many spaces per level are used by default when I pretty-print an XML tree in place?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 10.8,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "Which MIME type does the simple HTTP server fall back to for an unknown file extension?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 9.1,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "Where does the traceback of timed code go if I do not name a file?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 9.8,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "What does the SMTP client do with lines that start with a period when it sends a message body?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 13.2,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "In which mode is a nameless temporary file opened unless I say otherwise?",
+   "label": "mixed",
+   "score": 1.0,
+   "seconds": 15.1,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "Which two characters replace plus and slash in the URL-safe base64 alphabet?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 11.7,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "I compare one text with many others with a sequence matcher. Which of the two sequences should stay fixed, because its details are cached?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 11.3,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "Which thread gets an asyncio event loop automatically under the default policy?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 10.6,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "How long does a threading mock wait for a call if I never set a timeout?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 9.1,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "Which argument stops recursive directory creation from failing when the target is already there?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 10.2,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "What two arguments does a signal handler receive?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 9.8,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "How many days can one week contain in the data of a formatted year calendar?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 9.0,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "When several iterables are merged lazily into one ordered stream, what must already be true for each of them?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 12.6,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "What do I have to set so that a change of owner applies to the link itself and not to its target?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 13.9,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "What value does a decimal number have if I create it without arguments?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 8.6,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "How many cut points do I need to split a normal distribution into percentiles?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 12.7,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "How do I protect an awaitable from being cancelled when the time limit runs out?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 10.2,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "How do I read config options without expanding the percent placeholders?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 10.1,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "What is returned when a spawned process is killed by a signal and I waited for it?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 12.5,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "Which value does a fraction have if I create it without a numerator and a denominator?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 11.5,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "After a queue is shut down, how do I make pending gets fail at once instead of waiting until it is empty?",
+   "label": "mixed",
+   "score": 1.0,
+   "seconds": 11.4,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "Which MIME main type do I get by default when I iterate over the parts of an e-mail by type?",
+   "label": "mixed",
+   "score": 1.0,
+   "seconds": 7.4,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "How do I check awaited calls of an async mock when their order does not matter?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 12.0,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "Which modification time is stored in one-shot gzip data if I do not pass one?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 10.8,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "What replaces the file name when a config is read from an object that has no name?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 9.5,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "How do I skip a member from inside an extraction filter for tar archives?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 14.1,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "What does counting with enumerate start from if I say nothing?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 9.6,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "What does iterating over a slice of an iterator use as step when none is given?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 8.6,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "Which file in a dist-info folder lists the installed files of a package?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 13.8,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "What happens to an asyncio transport when the end-of-file callback of its protocol returns nothing?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 9.7,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "ministral-3:3b",
+   "source": "rag",
+   "question": "What does a tuple constructor return when the argument is already a tuple?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 7.9,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "Which function should I use for shell-style file name matching if I do not want the case to be normalised?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 12.8,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "What goes wrong if I give a bounded semaphore back more often than I took it?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 13.3,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "I want repeatable random draws from an estimated density. Which argument gives me that?",
+   "label": "wrong",
+   "score": 0.0,
+   "seconds": 19.4,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "I unpack one member of a tar archive and the owner and mode should not be applied. Which argument do I turn off?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 18.8,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "Which error do I see when the source code of an object is not available to inspect?",
+   "label": "wrong",
+   "score": 0.0,
+   "seconds": 14.8,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "What happens if I wake up all waiters of an asyncio condition without holding its lock?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 12.7,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "When I add a prefix to every line of a text, which lines are skipped by default?",
+   "label": "wrong",
+   "score": 0.0,
+   "seconds": 14.1,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "Which debug level of the FTP client also shows the raw lines that were sent and read?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 11.6,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "How many spaces per level are used by default when I pretty-print an XML tree in place?",
+   "label": "wrong",
+   "score": 0.0,
+   "seconds": 13.6,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "What can happen if I safely evaluate a very complex literal expression from a string?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 12.4,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "Where does the traceback of timed code go if I do not name a file?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 13.9,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "What does the SMTP client do with lines that start with a period when it sends a message body?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 15.5,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "In which mode is a nameless temporary file opened unless I say otherwise?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 15.5,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "Which two characters replace plus and slash in the URL-safe base64 alphabet?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 12.7,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "What range of compression levels does one-shot gzip compression accept?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 11.4,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "What do I get if I mark more queue tasks as finished than were ever put in?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 16.8,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "Does a type cast from the typing module check the value when the program runs?",
+   "label": "mixed",
+   "score": 1.0,
+   "seconds": 12.7,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "I compare one text with many others with a sequence matcher. Which of the two sequences should stay fixed, because its details are cached?",
+   "label": "mixed",
+   "score": 1.0,
+   "seconds": 14.3,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "Which thread gets an asyncio event loop automatically under the default policy?",
+   "label": "mixed",
+   "score": 1.0,
+   "seconds": 11.9,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "How long does a threading mock wait for a call if I never set a timeout?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 10.4,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "Which argument stops recursive directory creation from failing when the target is already there?",
+   "label": "wrong",
+   "score": 0.0,
+   "seconds": 13.3,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "What two arguments does a signal handler receive?",
+   "label": "wrong",
+   "score": 0.0,
+   "seconds": 14.0,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "How many days can one week contain in the data of a formatted year calendar?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 12.0,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "How do I make zip complain when the iterables have different lengths?",
+   "label": "wrong",
+   "score": 0.0,
+   "seconds": 15.6,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "When several iterables are merged lazily into one ordered stream, what must already be true for each of them?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 16.7,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "What do I have to set so that a change of owner applies to the link itself and not to its target?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 16.8,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "What value does a decimal number have if I create it without arguments?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 13.0,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "How many cut points do I need to split a normal distribution into percentiles?",
+   "label": "mixed",
+   "score": 1.0,
+   "seconds": 16.9,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "How can I start an embedded interactive console without the goodbye message?",
+   "label": "wrong",
+   "score": 0.0,
+   "seconds": 16.3,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "How many bytes are read at once by default during a binary FTP download?",
+   "label": "mixed",
+   "score": 1.0,
+   "seconds": 15.2,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "How do I protect an awaitable from being cancelled when the time limit runs out?",
+   "label": "wrong",
+   "score": 0.0,
+   "seconds": 16.5,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "How do I read config options without expanding the percent placeholders?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 12.4,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "What is returned when a spawned process is killed by a signal and I waited for it?",
+   "label": "mixed",
+   "score": 1.0,
+   "seconds": 17.5,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "Which value does a fraction have if I create it without a numerator and a denominator?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 14.3,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "After a queue is shut down, how do I make pending gets fail at once instead of waiting until it is empty?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 16.4,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "Which MIME main type do I get by default when I iterate over the parts of an e-mail by type?",
+   "label": "mixed",
+   "score": 1.0,
+   "seconds": 12.5,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "How do I check awaited calls of an async mock when their order does not matter?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 17.0,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "Which error do I get for the geometric mean of a list that contains a negative number?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 13.0,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "Which modification time is stored in one-shot gzip data if I do not pass one?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 11.4,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "What replaces the file name when a config is read from an object that has no name?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 11.1,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "How do I skip a member from inside an extraction filter for tar archives?",
+   "label": "wrong",
+   "score": 0.0,
+   "seconds": 16.9,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "What does counting with enumerate start from if I say nothing?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 10.1,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "What does iterating over a slice of an iterator use as step when none is given?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 11.1,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "Which file in a dist-info folder lists the installed files of a package?",
+   "label": "wrong",
+   "score": 0.0,
+   "seconds": 16.3,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "What happens to an asyncio transport when the end-of-file callback of its protocol returns nothing?",
+   "label": "mixed",
+   "score": 1.0,
+   "seconds": 15.0,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "alone",
+   "question": "What does a tuple constructor return when the argument is already a tuple?",
+   "label": "wrong",
+   "score": 1.0,
+   "seconds": 12.0,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "Which function should I use for shell-style file name matching if I do not want the case to be normalised?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 12.1,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "What goes wrong if I give a bounded semaphore back more often than I took it?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 9.8,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "I want repeatable random draws from an estimated density. Which argument gives me that?",
+   "label": "wrong",
+   "score": 0.0,
+   "seconds": 13.3,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "I unpack one member of a tar archive and the owner and mode should not be applied. Which argument do I turn off?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 14.2,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "Which error do I see when the source code of an object is not available to inspect?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 9.8,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "What happens if I wake up all waiters of an asyncio condition without holding its lock?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 10.6,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "When I add a prefix to every line of a text, which lines are skipped by default?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 13.6,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "Which debug level of the FTP client also shows the raw lines that were sent and read?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 9.0,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "How many spaces per level are used by default when I pretty-print an XML tree in place?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 11.0,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "What can happen if I safely evaluate a very complex literal expression from a string?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 10.3,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "Where does the traceback of timed code go if I do not name a file?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 9.4,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "What does the SMTP client do with lines that start with a period when it sends a message body?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 10.2,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "In which mode is a nameless temporary file opened unless I say otherwise?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 13.5,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "Which two characters replace plus and slash in the URL-safe base64 alphabet?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 10.5,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "What range of compression levels does one-shot gzip compression accept?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 10.9,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "What do I get if I mark more queue tasks as finished than were ever put in?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 10.7,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "Does a type cast from the typing module check the value when the program runs?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 9.4,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "I compare one text with many others with a sequence matcher. Which of the two sequences should stay fixed, because its details are cached?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 11.7,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "Which thread gets an asyncio event loop automatically under the default policy?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 12.4,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "How long does a threading mock wait for a call if I never set a timeout?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 9.5,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "Which argument stops recursive directory creation from failing when the target is already there?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 10.5,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "What two arguments does a signal handler receive?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 9.8,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "How many days can one week contain in the data of a formatted year calendar?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 11.3,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "How do I make zip complain when the iterables have different lengths?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 11.0,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "When several iterables are merged lazily into one ordered stream, what must already be true for each of them?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 13.2,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "What do I have to set so that a change of owner applies to the link itself and not to its target?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 14.2,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "What value does a decimal number have if I create it without arguments?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 9.0,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "How many cut points do I need to split a normal distribution into percentiles?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 10.8,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "How can I start an embedded interactive console without the goodbye message?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 11.1,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "How do I protect an awaitable from being cancelled when the time limit runs out?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 12.9,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "How do I read config options without expanding the percent placeholders?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 8.8,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "What is returned when a spawned process is killed by a signal and I waited for it?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 11.7,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "Which value does a fraction have if I create it without a numerator and a denominator?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 13.0,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "Which MIME main type do I get by default when I iterate over the parts of an e-mail by type?",
+   "label": "right",
+   "score": 0.0,
+   "seconds": 9.5,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "How do I check awaited calls of an async mock when their order does not matter?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 12.7,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "Which error do I get for the geometric mean of a list that contains a negative number?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 9.1,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "Which modification time is stored in one-shot gzip data if I do not pass one?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 8.3,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "What replaces the file name when a config is read from an object that has no name?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 9.8,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "How do I skip a member from inside an extraction filter for tar archives?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 12.2,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "What does counting with enumerate start from if I say nothing?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 11.4,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "What does iterating over a slice of an iterator use as step when none is given?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 9.7,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "Which file in a dist-info folder lists the installed files of a package?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 13.1,
+   "calls": 1,
+   "error": ""
+  },
+  {
+   "model": "qwen3.5:4b",
+   "source": "rag",
+   "question": "What does a tuple constructor return when the argument is already a tuple?",
+   "label": "right",
+   "score": 1.0,
+   "seconds": 8.0,
+   "calls": 1,
+   "error": ""
+  }
+ ]
+}
