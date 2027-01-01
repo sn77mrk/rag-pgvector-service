@@ -28,7 +28,7 @@ Times include the embedding of the query on the same machine.
 
 48 questions with a known answer in one document, and 12 that the documents cannot answer (the right reply is to say so).
 "No documents" is the same model answering from memory. A refusal to a question with a known answer counts as wrong, and so does a partly right answer.
-Answers are scored by a rule (the expected facts have to appear). Every answer was then read next to its document, and the labels that the rule got wrong are corrected in data/answer_labels.jsonl, with the reason.
+Answers are scored by a rule (the expected facts have to appear). An AI assistant then read every answer next to its document, and the labels that the rule got wrong are corrected in data/answer_labels.jsonl, with the reason.
 
 | Model | | Right answer | Says it does not know, when it should | Cites the right document | Grounding check stops | Median s |
 |---|---|---|---|---|---|---|
